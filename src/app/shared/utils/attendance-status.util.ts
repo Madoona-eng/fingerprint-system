@@ -1,14 +1,14 @@
 const STATUS_TRANSLATIONS: Record<string, string> = {
-  present: 'حاضر',
-  late: 'متأخر',
+  present: 'حضور',
+  late: 'تأخير',
   absent: 'غياب',
   earlydeparture: 'خروج قبل الميعاد',
-  personalleave: 'اذن شخصي',
+  personalleave: 'إذن شخصي',
   mission: 'مأمورية',
   drivingroute: 'خط سير',
-  onleave: 'أجازه',
+  onleave: 'إجازة',
   online: 'أونلاين',
-  missingcheckout: 'لم يتم توقيع الانصراف',
+  missingcheckout: 'عدم توقيع الانصراف',
   abandonedwork: 'ترك عمل',
 };
 

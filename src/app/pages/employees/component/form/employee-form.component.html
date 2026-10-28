@@ -79,15 +79,13 @@
           inputmode="numeric"
           placeholder="00:30 أو 00:30:00"
         />
-        <small class="readonly-note"
-          >يمكن إدخال القيمة مثل 00:30 أو 00:30:00 </small
-        >
+        <small class="readonly-note">يمكن إدخال القيمة مثل 00:30 أو 00:30:00 </small>
       </div>
 
       <div *ngIf="selectedEmployeeId === null" class="form-group checkbox-group full-width-field">
         <label class="checkbox-label">
           <input type="checkbox" formControlName="isChristian" />
-          الموظف مسيحي
+          إذن تأخير الأحد (حتى 10 ص)
         </label>
       </div>
 

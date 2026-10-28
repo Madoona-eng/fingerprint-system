@@ -952,7 +952,11 @@ export class AttendanceComponent implements OnInit {
           'إجمالي دقائق التأخير': row.totalLateMinutes || 0,
         }));
 
-        exportToExcel(exportData, `ملخص-التأخير-${this.lateSummaryFrom || 'ملخص'}`, 'ملخص التأخير');
+        exportToExcel(
+          exportData,
+          `ملخص-التأخير-${this.lateSummaryFrom}-إلى-${this.lateSummaryTo}`,
+          'ملخص التأخير',
+        );
       } catch (err) {
         console.error('Failed exporting late summary', err);
         this.lateSummaryErrorMessage = 'فشل تصدير ملف Excel';
