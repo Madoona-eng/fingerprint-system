@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { ENV } from '../../shared/env';
 
 // تعريف الـ Interfaces في نفس الملف أو يمكنك نقلها لملف منفصل لاحقاً
 export interface LoginDto {
@@ -27,7 +28,7 @@ export interface ApiResponse<T> {
 })
 export class AuthService {
   // الرابط الخاص بالـ API الموضح في الصور السابقة
-  private apiUrl = 'https://civil-protect.minya.gov.eg:1089/api/Account/login';
+  private apiUrl = `${ENV.apiBaseUrl}/Account/login`;
 
   constructor(private http: HttpClient) { }
 

@@ -1,53 +1,67 @@
 <section class="attendance-card">
   <div class="upload-info">
     <h1>استيراد الحضور والانصراف</h1>
-    <p>
-      قم برفع شيت الحضور، وسيتم استخراج كود الموظف، التاريخ، وقت الحضور، ووقت الانصراف ثم حفظهم في
-      السيستم.
-    </p>
   </div>
 
-  <label
-    class="upload-box"
-    (dragover)="onDragOver($event)"
-    (dragleave)="onDragLeave($event)"
-    (drop)="onFileDrop($event)"
-  >
-    <input
-      type="file"
+  <label class="upload-box" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+    (drop)="onFileDrop($event)">
+    <input type="file"
       accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-      (change)="onAttendanceSheetSelected($event)"
-    />
+      (change)="onAttendanceSheetSelected($event)" />
 
     <span>📁 قم بإختيار ملف Excel أو اسحبه هنا</span>
   </label>
 
-  <div *ngIf="excelFileName" class="file-name">الملف المختار: {{ excelFileName }}</div>
+  <div *ngIf="excelFileName" class="file-name">
+    <span class="file-name-icon">📄</span>
+    <span class="file-name-label">الملف المختار:</span>
+    <strong class="file-name-value" dir="ltr">{{ excelFileName }}</strong>
+  </div>
 
-  <div *ngIf="successMessage" class="success-message">
+  <div *ngIf="importSummary" class="import-summary-grid">
+    <div class="summary-stat stat-success">
+      <span class="stat-label"> تم الحفظ</span>
+      <strong class="stat-value">{{ importSummary.successCount }}</strong>
+    </div>
+    <div class="summary-stat stat-skipped">
+      <span class="stat-label"> تم التخطي</span>
+      <strong class="stat-value">{{ importSummary.skippedCount }}</strong>
+    </div>
+    <div class="summary-stat" [class.stat-failed]="importSummary.failedCount > 0"
+      [class.stat-neutral]="importSummary.failedCount === 0">
+      <span class="stat-label"> فشل</span>
+      <strong class="stat-value">{{ importSummary.failedCount }}</strong>
+    </div>
+  </div>
+
+  <div *ngIf="successMessage && !importSummary" class="success-message">
     {{ successMessage }}
   </div>
 
-  <div *ngIf="errorMessage" class="error-message">
-    {{ errorMessage }}
+  <div *ngIf="errorMessage || rowErrors.length > 0 || conflictingCodes.length > 0" class="error-alert">
+    <div *ngIf="errorMessage" class="error-alert-header">
+      {{ errorMessage }}
+    </div>
+    <div *ngIf="conflictingCodes.length > 0" class="conflicting-codes-section">
+      <button
+        type="button"
+        class="toggle-codes-btn"
+        (click)="showConflictingCodes = !showConflictingCodes"
+      >
+        {{
+          showConflictingCodes
+            ? 'إخفاء أكواد الموظفين'
+            : 'عرض أكواد الموظفين المسجلين مسبقًا (' + conflictingCodes.length + ')'
+        }}
+      </button>
+      <div *ngIf="showConflictingCodes" class="conflicting-codes-list" dir="ltr">
+        <span *ngFor="let code of conflictingCodes" class="conflicting-code-chip">{{ code }}</span>
+      </div>
+    </div>
+    <ul *ngIf="rowErrors.length > 0" class="row-errors">
+      <li *ngFor="let rowError of rowErrors">
+        {{ rowError }}
+      </li>
+    </ul>
   </div>
-
-  <ul *ngIf="rowErrors.length > 0" class="row-errors">
-    <li *ngFor="let rowError of rowErrors">
-      {{ rowError }}
-    </li>
-  </ul>
-  
-  <!-- <div class="actions" *ngIf="attendanceRowsLength > 0">
-    <button
-      type="button"
-      class="import-btn"
-      [disabled]="isImporting"
-      (click)="importAttendance.emit()"
-      *ngIf="!hasImportedCurrentSheet"
-    >
-      {{ isImporting ? 'جاري الحفظ...' : 'استيراد الحضور للسيستم' }}
-    </button>
-
-  </div> -->
 </section>

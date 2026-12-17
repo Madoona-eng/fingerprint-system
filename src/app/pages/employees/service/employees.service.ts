@@ -1,6 +1,7 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { ENV } from '../../../shared/env';
 import {
   ApiResponse,
   BulkDeleteResult,
@@ -16,7 +17,7 @@ import {
   providedIn: 'root',
 })
 export class EmployeesService {
-  private readonly apiUrl = 'https://civil-protect.minya.gov.eg:1089/api/Employees';
+  private readonly apiUrl = `${ENV.apiBaseUrl}/Employees`;
 
   constructor(private http: HttpClient) {}
 
@@ -70,14 +71,14 @@ export class EmployeesService {
       params = params.set('locationId', String(locationId));
     }
 
-    return this.http.get<any>('https://civil-protect.minya.gov.eg:1089/api/Departments', {
+    return this.http.get<any>(`${ENV.apiBaseUrl}/Departments`, {
       headers: this.getHeaders(),
       params,
     });
   }
 
   getLocations(): Observable<any> {
-    return this.http.get<any>('https://civil-protect.minya.gov.eg:1089/api/Locations', {
+    return this.http.get<any>(`${ENV.apiBaseUrl}/Locations`, {
       headers: this.getHeaders(),
     });
   }
@@ -190,7 +191,7 @@ export class EmployeesService {
 
   getSystemSettings(): Observable<ApiResponse<boolean>> {
     return this.http.get<ApiResponse<boolean>>(
-      'https://civil-protect.minya.gov.eg:1089/api/SystemSettings',
+      `${ENV.apiBaseUrl}/SystemSettings`,
       {
         headers: this.getHeaders(),
       },
@@ -199,7 +200,7 @@ export class EmployeesService {
 
   updateSystemSettings(enabled: boolean): Observable<ApiResponse<boolean>> {
     return this.http.put<ApiResponse<boolean>>(
-      'https://civil-protect.minya.gov.eg:1089/api/SystemSettings',
+      `${ENV.apiBaseUrl}/SystemSettings`,
       { enabled },
       {
         headers: this.getHeaders(),

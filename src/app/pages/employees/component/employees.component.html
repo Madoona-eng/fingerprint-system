@@ -97,11 +97,38 @@
           </span>
         </label>
 
-        <div *ngIf="excelFileName" class="file-name">الملف المختار: {{ excelFileName }}</div>
+        <div *ngIf="excelFileName" class="file-name">
+          <span class="file-name-icon">📄</span>
+          <span class="file-name-label">الملف المختار:</span>
+          <strong class="file-name-value" dir="ltr">{{ excelFileName }}</strong>
+        </div>
 
-        <div *ngIf="excelSuccessMessage || excelErrorMessage || excelRowErrors.length > 0">
+        <div *ngIf="employeeImportSummary" class="import-summary-grid">
+          <div class="summary-stat stat-added">
+            <span class="stat-label">إضافة</span>
+            <strong class="stat-value">{{ employeeImportSummary.addedCount }}</strong>
+          </div>
+          <div class="summary-stat stat-updated">
+            <span class="stat-label">تعديل</span>
+            <strong class="stat-value">{{ employeeImportSummary.updatedCount }}</strong>
+          </div>
+          <div class="summary-stat stat-skipped">
+            <span class="stat-label">تم تجاهله</span>
+            <strong class="stat-value">{{ employeeImportSummary.skippedCount }}</strong>
+          </div>
+          <div
+            class="summary-stat"
+            [class.stat-failed]="employeeImportSummary.failedCount > 0"
+            [class.stat-neutral]="employeeImportSummary.failedCount === 0"
+          >
+            <span class="stat-label">فشل</span>
+            <strong class="stat-value">{{ employeeImportSummary.failedCount }}</strong>
+          </div>
+        </div>
+
+        <div *ngIf="(excelSuccessMessage && !employeeImportSummary) || excelErrorMessage || excelRowErrors.length > 0">
           <div class="message-summary">
-            <div *ngIf="excelSuccessMessage" class="success-message">
+            <div *ngIf="excelSuccessMessage && !employeeImportSummary" class="success-message">
               {{ excelSuccessMessage }}
             </div>
 
@@ -176,31 +203,38 @@
           </button>
 
           <div class="import-status">
-            <div *ngIf="bulkImportAdded.length > 0" class="information-message">
-              <span class="header-information-message"
-                >تمت إضافة {{ bulkImportAdded.length }} موظف جديد</span
-              >
-              <ul>
-                <li *ngFor="let emp of bulkImportAdded">{{ emp.code }} - {{ emp.name }}</li>
+            <div *ngIf="bulkImportAdded.length > 0" class="information-message info-added">
+              <div class="header-information-message">
+                <span>➕ تمت إضافة {{ bulkImportAdded.length }} موظف جديد</span>
+              </div>
+              <ul class="import-employee-list">
+                <li *ngFor="let emp of bulkImportAdded">
+                  <span class="emp-code-chip">{{ emp.code }}</span>
+                  <span>{{ emp.name }}</span>
+                </li>
               </ul>
             </div>
 
-            <div *ngIf="bulkImportUpdated.length > 0" class="information-message">
-              <span class="header-information-message"
-                >تم تعديل {{ bulkImportUpdated.length }} موظف</span
-              >
-              <ul>
-                <li *ngFor="let emp of bulkImportUpdated">{{ emp.code }} - {{ emp.name }}</li>
+            <div *ngIf="bulkImportUpdated.length > 0" class="information-message info-updated">
+              <div class="header-information-message">
+                <span>✏️ تم تعديل {{ bulkImportUpdated.length }} موظف</span>
+              </div>
+              <ul class="import-employee-list">
+                <li *ngFor="let emp of bulkImportUpdated">
+                  <span class="emp-code-chip">{{ emp.code }}</span>
+                  <span>{{ emp.name }}</span>
+                </li>
               </ul>
             </div>
 
-            <div *ngIf="bulkImportMissing.length > 0" class="information-message">
-              <span class="header-information-message">
-                {{ bulkImportMissing.length }} موظف غير موجودين في الشيت الحالي
-              </span>
-              <ul>
+            <div *ngIf="bulkImportMissing.length > 0" class="information-message info-missing">
+              <div class="header-information-message">
+                <span>⚠️ {{ bulkImportMissing.length }} موظف غير موجودين في الشيت الحالي</span>
+              </div>
+              <ul class="import-employee-list">
                 <li *ngFor="let emp of bulkImportMissing">
-                  {{ emp.employeeCode }} - {{ emp.name }}
+                  <span class="emp-code-chip">{{ emp.employeeCode }}</span>
+                  <span>{{ emp.name }}</span>
                 </li>
               </ul>
               <button type="button" class="reopen-missing-btn" (click)="openMissingDialog()">
@@ -212,7 +246,7 @@
               {{ missingDeleteMessage }}
             </div>
 
-            <div *ngIf="hasImportedCurrentSheet" class="success-banner">
+            <div *ngIf="hasImportedCurrentSheet && !employeeImportSummary" class="success-banner">
               ✅ تم الحفظ في السيستم بنجاح
             </div>
           </div>
@@ -316,14 +350,16 @@
       <div class="missing-header-group">
         <div class="missing-icon">⚠️</div>
         <div class="missing-header-text">
-          <h2>موظفين غير موجودين في الشيت</h2>
+          <h2>موظفون مسجلون في النظام وغير موجودين بالشيت</h2>
         </div>
       </div>
       <button type="button" class="missing-close" (click)="closeMissingDialog()">✕</button>
     </header>
 
     <div class="missing-body">
-      <p class="missing-hint">موظفون مسجلون بالنظام غير موجودين بالشيت المرفوع.</p>
+      <p class="missing-hint">
+        الموظفون التالية أسماؤهم مسجلون بالنظام وغير مدرجين في الشيت المرفوع
+      </p>
       <label class="missing-select-all">
         <input type="checkbox" [checked]="allMissingSelected" (change)="toggleAllMissing()" />
         <span>تحديد الكل</span>
@@ -346,7 +382,9 @@
     </div>
 
     <footer class="missing-footer">
-      <button type="button" class="missing-ignore-btn" (click)="closeMissingDialog()">إغلاق</button>
+      <button type="button" class="missing-ignore-btn" (click)="closeMissingDialog()">
+        إغلاق من غير حذف
+      </button>
       <button
         type="button"
         class="missing-delete-btn"

@@ -39,7 +39,9 @@ export class AttendanceComponent implements OnInit {
 
   excelFileName = '';
   successMessage = '';
+  importSummary: { successCount: number; skippedCount: number; failedCount: number } | null = null;
   errorMessage = '';
+  conflictingCodes: string[] = [];
   rowErrors: string[] = [];
 
   isImporting = false;
@@ -1093,7 +1095,9 @@ export class AttendanceComponent implements OnInit {
     this.sheetPreviewRows = [];
     this.sheetPreviewHeaders = [];
     this.successMessage = '';
+    this.importSummary = null;
     this.errorMessage = '';
+    this.conflictingCodes = [];
     this.rowErrors = [];
     this.isImporting = false;
     this.hasImportedCurrentSheet = false;
@@ -1501,8 +1505,10 @@ export class AttendanceComponent implements OnInit {
 
     this.isImporting = true;
     this.errorMessage = '';
+    this.conflictingCodes = [];
     // this.successMessage = 'جاري حفظ بيانات الحضور في السيستم...';
     this.successMessage = '';
+    this.importSummary = null;
 
     console.log('Final Attendance Payload:', this.attendanceRows);
 
@@ -1515,6 +1521,9 @@ export class AttendanceComponent implements OnInit {
 
         if (response?.isSuccess === false) {
           this.errorMessage = this.translateApiMessage(response?.message, 'فشل استيراد الشيت');
+          this.conflictingCodes = Array.isArray(response?.data?.conflictingCodes)
+            ? response.data.conflictingCodes
+            : [];
           this.hasImportedCurrentSheet = false;
           return;
         }
@@ -1558,6 +1567,7 @@ export class AttendanceComponent implements OnInit {
         console.log('Failed rows:', failedRows.length);
         console.table(failedRows);
 
+        this.importSummary = { successCount, skippedCount, failedCount };
         this.successMessage = `تم الاستيراد: ${successCount} سجل اتحفظ، ${skippedCount} تم تخطيه، ${failedCount} فشل.`;
 
         if (failedCount > 0) {
@@ -1587,10 +1597,8 @@ export class AttendanceComponent implements OnInit {
 
           if (failureDetails.length > 0) {
             this.rowErrors = [...this.rowErrors, ...failureDetails];
-            this.errorMessage = `فشل حفظ ${failedCount} سجل حضور. ${failureDetails.join(' | ')}`;
-          } else {
-            this.errorMessage = `فشل حفظ ${failedCount} سجل حضور.`;
           }
+          this.errorMessage = `فشل حفظ ${failedCount} سجل حضور.`;
         }
       },
       error: (err) => {
@@ -1601,6 +1609,9 @@ export class AttendanceComponent implements OnInit {
           err?.error?.message || err?.message || 'حدث خطأ أثناء حفظ بيانات الحضور في السيستم',
           'حدث خطأ أثناء حفظ بيانات الحضور في السيستم',
         );
+        this.conflictingCodes = Array.isArray(err?.error?.data?.conflictingCodes)
+          ? err.error.data.conflictingCodes
+          : [];
       },
     });
   }
@@ -2162,7 +2173,9 @@ export class AttendanceComponent implements OnInit {
     this.attendanceRows = [];
     this.excelFileName = '';
     this.successMessage = '';
+    this.importSummary = null;
     this.errorMessage = '';
+    this.conflictingCodes = [];
     this.rowErrors = [];
     this.isImporting = false;
     this.hasImportedCurrentSheet = false;

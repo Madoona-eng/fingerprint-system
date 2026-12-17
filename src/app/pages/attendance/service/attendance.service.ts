@@ -1,6 +1,7 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { ENV } from '../../../shared/env';
 import {
   ApiResponse,
   AttendanceNoteDto,
@@ -13,7 +14,7 @@ import {
   providedIn: 'root',
 })
 export class AttendanceService {
-  private readonly apiUrl = 'https://civil-protect.minya.gov.eg:1089/api/Attendance';
+  private readonly apiUrl = `${ENV.apiBaseUrl}/Attendance`;
 
   constructor(private http: HttpClient) {}
 

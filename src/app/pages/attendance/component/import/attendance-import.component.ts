@@ -12,8 +12,12 @@ import { FormsModule } from '@angular/forms';
 export class AttendanceImportComponent {
   @Input() excelFileName = '';
   @Input() successMessage = '';
+  @Input() importSummary: { successCount: number; skippedCount: number; failedCount: number } | null = null;
   @Input() errorMessage = '';
+  @Input() conflictingCodes: string[] = [];
   @Input() rowErrors: string[] = [];
+
+  showConflictingCodes = false;
   @Input() sheetPreviewRows: Array<{ [key: string]: any }> = [];
   @Input() sheetPreviewHeaders: string[] = [];
   @Input() attendanceRowsLength = 0;

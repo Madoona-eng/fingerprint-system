@@ -112,6 +112,12 @@ export class EmployeesComponent implements OnInit {
   excelFileName = '';
   excelErrorMessage = '';
   excelSuccessMessage = '';
+  employeeImportSummary: {
+    addedCount: number;
+    updatedCount: number;
+    skippedCount: number;
+    failedCount: number;
+  } | null = null;
   analyticsDate = '';
   analyticsDateDisplay = '';
 
@@ -1902,6 +1908,7 @@ export class EmployeesComponent implements OnInit {
     this.excelEmployees = [];
     this.excelErrorMessage = '';
     this.excelSuccessMessage = '';
+    this.employeeImportSummary = null;
     this.excelRowErrors = [];
     this.bulkImportResults = [];
     this.bulkImportErrors = [];
@@ -2291,6 +2298,7 @@ export class EmployeesComponent implements OnInit {
 
     this.isImporting = true;
     this.excelErrorMessage = '';
+    this.employeeImportSummary = null;
     this.excelSuccessMessage = 'جاري حفظ الموظفين في السيستم...';
 
     const payload = this.getEmployeesImportPayload();
@@ -2373,6 +2381,12 @@ export class EmployeesComponent implements OnInit {
         if (successCount === 0 && skippedCount === 0 && failedCount === 0) {
           this.excelSuccessMessage = `تم إرسال ${payload.length} موظف للسيستم، لكن السيرفر لم يرجع أرقام الحفظ بوضوح. راجعي Response في Console.`;
         } else {
+          this.employeeImportSummary = {
+            addedCount: this.bulkImportAdded.length,
+            updatedCount: this.bulkImportUpdated.length,
+            skippedCount,
+            failedCount,
+          };
           // استخدام الرسالة الجاهزة من الباك إند (فيها تفصيل إضافة/تعديل)
           this.excelSuccessMessage =
             responseAny?.message ||
@@ -2653,6 +2667,7 @@ export class EmployeesComponent implements OnInit {
     this.excelFileName = '';
     this.excelErrorMessage = '';
     this.excelSuccessMessage = '';
+    this.employeeImportSummary = null;
     this.excelRowErrors = [];
     this.bulkImportResults = [];
     this.bulkImportErrors = [];
