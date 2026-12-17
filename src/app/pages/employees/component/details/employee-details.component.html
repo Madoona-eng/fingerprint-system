@@ -110,7 +110,12 @@
       </div>
       <div class="info-box">
         <span>وقت السماح</span>
-        <strong>{{ selectedEmployeeForDetails?.graceTime || '-' }}</strong>
+        <strong>{{
+          formatGraceDeadline(
+            selectedEmployeeForDetails?.scheduleIn,
+            selectedEmployeeForDetails?.graceTime
+          )
+        }}</strong>
       </div>
     </div>
   </div>
@@ -218,7 +223,7 @@
             <td>{{ row.scheduleOut || '-' }}</td>
             <td>{{ row.actualIn || '-' }}</td>
             <td>{{ row.actualOut || '-' }}</td>
-            <td>{{ row.graceTime || '-' }}</td>
+            <td>{{ formatGraceDeadline(row.scheduleIn, row.graceTime) }}</td>
             <td>{{ formatMinutesToHours(row.workedMinutes) }}</td>
             <td>{{ row.lateMinutes != null ? row.lateMinutes : '-' }}</td>
             <td>{{ row.overtimeMinutes != null ? row.overtimeMinutes : '-' }}</td>

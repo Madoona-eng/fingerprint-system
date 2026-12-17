@@ -6,6 +6,7 @@ import { WorkBook, WorkSheet, read, utils } from 'xlsx';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { getAttendanceStatusLabel } from '../../../shared/utils/attendance-status.util';
 import { exportToExcel, exportToExcelMultiSheet } from '../../../shared/utils/excel.util';
+import { formatGraceDeadline } from '../../../shared/utils/time-format.util';
 import { EmployeesService } from '../../employees/service/employees.service';
 import { AttendancePayload, DailyAttendanceRowDto, FingerprintPunch } from '../model/models';
 import { AttendanceService } from '../service/attendance.service';
@@ -766,8 +767,8 @@ export class AttendanceComponent implements OnInit {
       اليوم: this.getDayNameForExport(row.date),
       التاريخ: this.apiDateToDisplay(row.date) || row.date || '-',
       'ميعاد الحضور': row.scheduleIn || '-',
+      'فترة التأخير': formatGraceDeadline(row.scheduleIn, row.graceTime),
       'ميعاد الانصراف': row.scheduleOut || '-',
-      'فترة السماح': row.graceTime || '-',
       'وقت الحضور': row.actualIn || '-',
       'وقت الانصراف': row.actualOut || '-',
       الحالة: this.getAttendanceStatusLabel(row.status),

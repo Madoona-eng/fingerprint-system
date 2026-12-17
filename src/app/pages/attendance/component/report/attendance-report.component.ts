@@ -3,6 +3,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PaginationComponent } from '../../../../shared/pagination/pagination.component';
 import { getAttendanceStatusLabel } from '../../../../shared/utils/attendance-status.util';
+import { formatGraceDeadline } from '../../../../shared/utils/time-format.util';
 import { AttendanceNoteEntry, DailyAttendanceRowDto } from '../../model/models';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -212,5 +213,9 @@ export class AttendanceReportComponent {
 
   exceedsMaxHours(row: DailyAttendanceRowDto): boolean {
     return (row?.workedMinutes ?? 0) > 780;
+  }
+
+  formatGraceDeadline(scheduleIn?: string | null, graceTime?: string | null): string {
+    return formatGraceDeadline(scheduleIn, graceTime);
   }
 }

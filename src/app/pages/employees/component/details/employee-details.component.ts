@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { getAttendanceStatusLabel } from '../../../../shared/utils/attendance-status.util';
+import { formatGraceDeadline } from '../../../../shared/utils/time-format.util';
 import { AttendanceService } from '../../../attendance/service/attendance.service';
 import { AttendanceBasicRow, Employee } from '../../model/models';
 
@@ -52,6 +53,10 @@ export class EmployeeDetailsComponent {
 
   getStatusLabel(status: unknown): string {
     return getAttendanceStatusLabel(status);
+  }
+
+  formatGraceDeadline(scheduleIn?: string | null, graceTime?: string | null): string {
+    return formatGraceDeadline(scheduleIn, graceTime);
   }
 
   formatMinutesToHours(value: unknown): string {

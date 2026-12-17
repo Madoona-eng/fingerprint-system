@@ -116,9 +116,9 @@
           <th>الكود</th>
           <th>الاسم</th>
           <th>الإدارة</th>
-          <th>الحضور</th>
-          <th>الانصراف</th>
-          <th>السماح</th>
+          <th>ميعاد الحضور</th>
+          <th>فترة التأخير</th>
+          <th>ميعاد الانصراف</th>
           <th class="actions-col">إجراء</th>
         </tr>
       </thead>
@@ -130,8 +130,8 @@
           <td class="name-cell">{{ emp.name }}</td>
           <td>{{ emp.departmentName || emp.departmentId }}</td>
           <td>{{ emp.scheduleIn }}</td>
+          <td>{{ formatGraceDeadline(emp.scheduleIn, emp.graceTime) }}</td>
           <td>{{ emp.scheduleOut }}</td>
-          <td>{{ emp.graceTime }}</td>
           <td>
             <div class="row-actions">
               <span class="edit-wrap" [class.tooltip-disabled]="shouldDisableEditAction">

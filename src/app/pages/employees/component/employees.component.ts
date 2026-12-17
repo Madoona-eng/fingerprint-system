@@ -11,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { WorkBook, WorkSheet, read, utils } from 'xlsx';
 import { exportToExcel } from '../../../shared/utils/excel.util';
+import { formatGraceDeadline } from '../../../shared/utils/time-format.util';
 
 import { AuthService } from '../../../auth/Services/auth.service';
 import { getAttendanceStatusLabel } from '../../../shared/utils/attendance-status.util';
@@ -1355,12 +1356,19 @@ export class EmployeesComponent implements OnInit {
       الكود: emp.employeeCode || '-',
       الاسم: emp.name || '-',
       الإدارة: emp.departmentName || emp.departmentId || '-',
-      'وقت الحضور': this.timeForInput(emp.scheduleIn),
-      'وقت الانصراف': this.timeForInput(emp.scheduleOut),
-      'وقت السماح': this.timeForInput(emp.graceTime),
+      'ميعاد الحضور': this.timeForInput(emp.scheduleIn),
+      'فترة التأخير': formatGraceDeadline(emp.scheduleIn, emp.graceTime),
+      'ميعاد الانصراف': this.timeForInput(emp.scheduleOut),
     }));
 
-    exportToExcel(exportData, `الموظفين-${this.analyticsDateDisplay || 'قائمة'}`, 'موظفين');
+    exportToExcel(
+      exportData,
+      'الموظفين',
+      'الموظفين',
+      [],
+      undefined,
+      ['ميعاد الحضور', 'فترة التأخير', 'ميعاد الانصراف'],
+    );
   }
 
   async exportEmployeeDetailsToExcel(): Promise<void> {
@@ -1445,7 +1453,10 @@ export class EmployeesComponent implements OnInit {
       التاريخ: row.date || row.attendanceDate || row.from || '-',
       'ميعاد الحضور': row.scheduleIn || row.attendanceScheduleIn || '-',
       'ميعاد الانصراف': row.scheduleOut || row.attendanceScheduleOut || '-',
-      'وقت السماح': row.graceTime || row.attendanceGraceTime || '-',
+      'وقت السماح': formatGraceDeadline(
+        row.scheduleIn,
+        row.graceTime || row.attendanceGraceTime,
+      ),
       'وقت الحضور': row.actualIn || row.checkIn || row.in || '-',
       'وقت الانصراف': row.actualOut || row.checkOut || row.out || '-',
       'ساعات العمل': this.formatWorkedHours(row.workedMinutes),

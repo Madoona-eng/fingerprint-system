@@ -190,8 +190,8 @@
           <th>التاريخ</th>
           <th>الحالة</th>
           <th>ميعاد الحضور</th>
+          <th>فترة التأخير</th>
           <th>ميعاد الانصراف</th>
-          <th>فترة السماح</th>
           <th>البصمة الخام (دخول)</th>
           <th>البصمة الخام (خروج)</th>
           <th>وقت الحضور</th>
@@ -229,8 +229,8 @@
             </span>
           </td>
           <td>{{ row.scheduleIn || '-' }}</td>
+          <td>{{ formatGraceDeadline(row.scheduleIn, row.graceTime) }}</td>
           <td>{{ row.scheduleOut || '-' }}</td>
-          <td>{{ row.graceTime || '-' }}</td>
           <td>{{ row.rawIn || '-' }}</td>
           <td>{{ row.rawOut || '-' }}</td>
           <td>{{ row.actualIn || '-' }}</td>

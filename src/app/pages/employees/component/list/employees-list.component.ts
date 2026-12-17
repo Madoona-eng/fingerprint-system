@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { PaginationComponent } from '../../../../shared/pagination/pagination.component';
+import { formatGraceDeadline } from '../../../../shared/utils/time-format.util';
 import { Employee } from '../../model/models';
 
 @Component({
@@ -66,6 +67,10 @@ export class EmployeesListComponent {
 
   onSearch(): void {
     this.search.emit();
+  }
+
+  formatGraceDeadline(scheduleIn?: string | null, graceTime?: string | null): string {
+    return formatGraceDeadline(scheduleIn, graceTime);
   }
 
   onSearchTermChange(value: string): void {

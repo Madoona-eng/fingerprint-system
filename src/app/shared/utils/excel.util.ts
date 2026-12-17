@@ -67,6 +67,7 @@ export function exportToExcel(
   sheetName: string = 'Sheet1',
   wrapTextColumns: string[] = [],
   columnWidthOptions?: ColumnWidthOptions,
+  centerColumns: string[] = [],
 ): void {
   const worksheet = XLSX.utils.json_to_sheet(data);
 
@@ -108,6 +109,24 @@ export function exportToExcel(
             cell.s = {
               ...(cell.s || {}),
               alignment: { ...(cell.s?.alignment || {}), wrapText: true, vertical: 'top' },
+            };
+          }
+        }
+      });
+    }
+
+    if (centerColumns.length > 0) {
+      keys.forEach((key, colIndex) => {
+        if (!centerColumns.includes(key)) return;
+
+        for (let r = 1; r <= data.length; r++) {
+          const col = numberToColumn(colIndex + 1);
+          const addr = `${col}${r + 1}`;
+          const cell = worksheet[addr];
+          if (cell) {
+            cell.s = {
+              ...(cell.s || {}),
+              alignment: { ...(cell.s?.alignment || {}), horizontal: 'center', vertical: 'center' },
             };
           }
         }
