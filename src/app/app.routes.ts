@@ -58,6 +58,13 @@ export const routes: Routes = [
         component: FingerprintSheetComponent
       },
       {
+        path: 'departments',
+        loadComponent: () =>
+          import('./pages/departments/component/departments.component').then(
+            (m) => m.DepartmentsComponent
+          )
+      },
+      {
         path: '',
         redirectTo: 'employees',
         pathMatch: 'full'

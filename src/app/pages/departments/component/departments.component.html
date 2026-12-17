@@ -1,0 +1,176 @@
+<div class="departments-page" dir="rtl">
+  <section class="departments-card">
+    <header class="departments-header">
+      <div>
+        <h1>الإدارات</h1>
+        <p>عرض الإدارات حسب الموقع وإضافة إدارة جديدة</p>
+      </div>
+
+      <button type="button" class="add-department-btn" (click)="openCreateModal()">
+        ➕ إضافة إدارة جديدة
+      </button>
+    </header>
+
+    <div class="departments-filters">
+      <div class="filter-field">
+        <label for="locationFilter">الموقع</label>
+        <select id="locationFilter" [(ngModel)]="selectedLocationId">
+          <option [ngValue]="null">جميع المواقع</option>
+          <option *ngFor="let loc of locations" [ngValue]="loc.id">{{ loc.name }}</option>
+        </select>
+      </div>
+
+      <div class="filter-field search-field">
+        <label for="departmentSearch">بحث باسم الإدارة</label>
+        <input
+          id="departmentSearch"
+          type="text"
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="applyFilters()"
+          placeholder="ابحث باسم الإدارة..."
+        />
+      </div>
+
+      <div class="filter-actions">
+        <button
+          mat-flat-button
+          type="button"
+          class="btn-apply"
+          [disabled]="isLoading"
+          (click)="applyFilters()"
+        >
+          <mat-icon>filter_alt</mat-icon>
+          تطبيق الفلترة
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          class="btn-clear"
+          [disabled]="isLoading"
+          (click)="clearFilters()"
+        >
+          <mat-icon>filter_alt_off</mat-icon>
+          مسح الفلترة
+        </button>
+        <button
+          mat-flat-button
+          type="button"
+          class="btn-export"
+          [disabled]="isLoading || filteredDepartments.length === 0"
+          (click)="exportDepartmentsToExcel()"
+        >
+          <mat-icon>table_view</mat-icon>
+          تصدير إكسيل
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="successMessage" class="success-message">
+      {{ successMessage }}
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="isLoading" class="loading-state">جاري تحميل الإدارات...</div>
+
+    <div *ngIf="!isLoading && filteredDepartments.length === 0 && !errorMessage" class="empty-state">
+      لا توجد إدارات مطابقة للبحث أو الموقع المختار.
+    </div>
+
+    <div *ngIf="!isLoading && filteredDepartments.length > 0" class="table-section">
+      <div class="table-header">
+        <h3>قائمة الإدارات</h3>
+        <span class="departments-count-badge">
+          الإجمالي: <strong>{{ filteredDepartments.length }}</strong> إدارة
+        </span>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-index">#</th>
+              <th>اسم الإدارة</th>
+              <th class="col-location">الموقع</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let dep of filteredDepartments; let i = index">
+              <td class="index-cell">{{ i + 1 }}</td>
+              <td class="name-cell">{{ dep.name }}</td>
+              <td class="location-cell">
+                <span
+                  class="location-badge"
+                  [class.location-qeadat]="dep.locationId === 2"
+                >
+                  {{ dep.locationName }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal: إضافة إدارة جديدة -->
+<div class="modal-backdrop" *ngIf="showCreateModal" (click)="closeCreateModal()">
+  <div class="modal-card" dir="rtl" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <h2>➕ إضافة إدارة جديدة</h2>
+      <button type="button" class="modal-close" (click)="closeCreateModal()">✕</button>
+    </header>
+
+    <form class="modal-body" (ngSubmit)="submitCreateDepartment()">
+      <div class="form-field">
+        <label for="newDeptLocation">الموقع <span class="required">*</span></label>
+        <select
+          id="newDeptLocation"
+          name="newDepartmentLocationId"
+          [(ngModel)]="newDepartmentLocationId"
+          required
+        >
+          <option [ngValue]="null" disabled>اختر الموقع</option>
+          <option *ngFor="let loc of locations" [ngValue]="loc.id">{{ loc.name }}</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="newDeptName">اسم الإدارة <span class="required">*</span></label>
+        <input
+          id="newDeptName"
+          name="newDepartmentName"
+          type="text"
+          [(ngModel)]="newDepartmentName"
+          placeholder="مثال: الشؤون الإدارية"
+          required
+        />
+      </div>
+
+      <div *ngIf="createErrorMessage" class="error-message modal-error">
+        {{ createErrorMessage }}
+      </div>
+
+      <footer class="modal-footer">
+        <button
+          type="button"
+          class="cancel-btn"
+          [disabled]="isCreating"
+          (click)="closeCreateModal()"
+        >
+          إلغاء
+        </button>
+        <button
+          type="submit"
+          class="save-btn"
+          [disabled]="isCreating || !newDepartmentName.trim() || newDepartmentLocationId === null"
+        >
+          {{ isCreating ? 'جاري الحفظ...' : 'حفظ الإدارة' }}
+        </button>
+      </footer>
+    </form>
+  </div>
+</div>
