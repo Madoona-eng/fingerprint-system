@@ -1452,11 +1452,11 @@ export class EmployeesComponent implements OnInit {
       'اسم الموظف': row.employeeName || row.name || employeeName,
       التاريخ: row.date || row.attendanceDate || row.from || '-',
       'ميعاد الحضور': row.scheduleIn || row.attendanceScheduleIn || '-',
-      'ميعاد الانصراف': row.scheduleOut || row.attendanceScheduleOut || '-',
-      'وقت السماح': formatGraceDeadline(
+      'فترة التأخير': formatGraceDeadline(
         row.scheduleIn,
         row.graceTime || row.attendanceGraceTime,
       ),
+      'ميعاد الانصراف': row.scheduleOut || row.attendanceScheduleOut || '-',
       'وقت الحضور': row.actualIn || row.checkIn || row.in || '-',
       'وقت الانصراف': row.actualOut || row.checkOut || row.out || '-',
       'ساعات العمل': this.formatWorkedHours(row.workedMinutes),

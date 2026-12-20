@@ -116,7 +116,7 @@ export class ReportsComponent implements OnInit {
     }
 
     if (this.isSuperAdminUser && this.selectedLocationId === null) {
-      this.errorMessage = 'من فضلك اختر الموقع أولاً قبل تطبيق الفلترة';
+      this.errorMessage = 'قم بتحديد الموقع أولاً قبل تطبيق الفلترة';
       return;
     }
     const apiDate = this.displayDateToApi(this.analyticsDateDisplay);
@@ -182,6 +182,11 @@ export class ReportsComponent implements OnInit {
         cssClass: 'val-early',
       },
       {
+        label: getAttendanceStatusLabel('MissingCheckOut'),
+        value: s.missingCheckOut,
+        cssClass: 'val-default',
+      },
+      {
         label: getAttendanceStatusLabel('PersonalLeave'),
         value: s.personalLeave,
         cssClass: 'val-default',
@@ -194,11 +199,6 @@ export class ReportsComponent implements OnInit {
         cssClass: 'val-default',
       },
       { label: getAttendanceStatusLabel('Online'), value: s.online, cssClass: 'val-default' },
-      {
-        label: getAttendanceStatusLabel('MissingCheckOut'),
-        value: s.missingCheckOut,
-        cssClass: 'val-default',
-      },
       {
         label: getAttendanceStatusLabel('AbandonedWork'),
         value: s.abandonedWork,
@@ -258,18 +258,18 @@ export class ReportsComponent implements OnInit {
     const s = this.analyticsStats;
 
     const exportData = [
-      { الإحصائية: 'إجمالي الموظفين', القيمة: s.total },
-      { الإحصائية: getAttendanceStatusLabel('Present'), القيمة: s.present },
-      { الإحصائية: getAttendanceStatusLabel('Absent'), القيمة: s.absent },
-      { الإحصائية: getAttendanceStatusLabel('Late'), القيمة: s.late },
-      { الإحصائية: getAttendanceStatusLabel('EarlyDeparture'), القيمة: s.earlyDeparture },
-      { الإحصائية: getAttendanceStatusLabel('PersonalLeave'), القيمة: s.personalLeave },
-      { الإحصائية: getAttendanceStatusLabel('OnLeave'), القيمة: s.onLeave },
-      { الإحصائية: getAttendanceStatusLabel('Mission'), القيمة: s.mission },
-      { الإحصائية: getAttendanceStatusLabel('DrivingRoute'), القيمة: s.drivingRoute },
-      { الإحصائية: getAttendanceStatusLabel('Online'), القيمة: s.online },
-      { الإحصائية: getAttendanceStatusLabel('MissingCheckOut'), القيمة: s.missingCheckOut },
-      { الإحصائية: getAttendanceStatusLabel('AbandonedWork'), القيمة: s.abandonedWork },
+      { الحالة: 'إجمالي الموظفين', العدد: s.total },
+      { الحالة: getAttendanceStatusLabel('Present'), العدد: s.present },
+      { الحالة: getAttendanceStatusLabel('Absent'), العدد: s.absent },
+      { الحالة: getAttendanceStatusLabel('Late'), العدد: s.late },
+      { الحالة: getAttendanceStatusLabel('EarlyDeparture'), العدد: s.earlyDeparture },
+      { الحالة: getAttendanceStatusLabel('MissingCheckOut'), العدد: s.missingCheckOut },
+      { الحالة: getAttendanceStatusLabel('PersonalLeave'), العدد: s.personalLeave },
+      { الحالة: getAttendanceStatusLabel('OnLeave'), العدد: s.onLeave },
+      { الحالة: getAttendanceStatusLabel('Mission'), العدد: s.mission },
+      { الحالة: getAttendanceStatusLabel('DrivingRoute'), العدد: s.drivingRoute },
+      { الحالة: getAttendanceStatusLabel('Online'), العدد: s.online },
+      { الحالة: getAttendanceStatusLabel('AbandonedWork'), العدد: s.abandonedWork },
     ];
 
     const fileName = `ملخص-اليوم-${this.analyticsDateDisplay ? this.analyticsDateDisplay.replace(/\//g, '-') : 'تقرير'}`;
