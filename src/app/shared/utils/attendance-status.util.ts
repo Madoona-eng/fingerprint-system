@@ -12,6 +12,20 @@ const STATUS_TRANSLATIONS: Record<string, string> = {
   abandonedwork: 'ترك عمل',
 };
 
+const STATUS_CLASSES: Record<string, string> = {
+  present: 'status-present',
+  absent: 'status-absent',
+  late: 'status-late',
+  earlydeparture: 'status-early',
+  missingcheckout: 'status-missing-checkout',
+  abandonedwork: 'status-abandoned-work',
+  personalleave: 'status-personal-leave',
+  mission: 'status-mission',
+  drivingroute: 'status-driving-route',
+  onleave: 'status-on-leave',
+  online: 'status-online',
+};
+
 export function getAttendanceStatusLabel(status: unknown): string {
   const value = String(status ?? '').trim();
 
@@ -21,4 +35,15 @@ export function getAttendanceStatusLabel(status: unknown): string {
 
   const normalized = value.toLowerCase();
   return STATUS_TRANSLATIONS[normalized] || value;
+}
+
+export function getAttendanceStatusClass(status: unknown): string {
+  const value = String(status ?? '').trim();
+
+  if (!value) {
+    return 'status-default';
+  }
+
+  const normalized = value.toLowerCase();
+  return STATUS_CLASSES[normalized] || 'status-default';
 }

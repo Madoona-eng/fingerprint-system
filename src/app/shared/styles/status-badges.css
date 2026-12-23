@@ -1,0 +1,91 @@
+/* ألوان رسمية هادئة وموحدة لحالات الحضور والانصراف */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 14px !important;
+  font-weight: 600;
+  line-height: 1.35 !important;
+  white-space: nowrap;
+}
+
+/* 1. حضور والتزام — أخضر رسمي هادئ */
+.status-present {
+  color: #065f46 !important;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.status-online {
+  color: #115e59 !important;
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
+/* 2. غياب ومخالفات شديدة — أحمر / عنابي هادئ */
+.status-absent {
+  color: #991b1b !important;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.status-abandoned-work {
+  color: #881337 !important;
+  background: #fff1f2;
+  border-color: #fda4af;
+}
+
+/* 3. مخالفات وقت — عنبري دافئ هادئ */
+.status-late {
+  color: #92400e !important;
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.status-early {
+  color: #9a3412 !important;
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.status-missing-checkout {
+  color: #78350f !important;
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+/* 4. حالات إدارية مبرّرة — أزرق / نيلي رسمي هادئ */
+.status-personal-leave {
+  color: #1e40af !important;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.status-on-leave {
+  color: #075985 !important;
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+
+.status-mission {
+  color: #3730a3 !important;
+  background: #eef2ff;
+  border-color: #c7d2fe;
+}
+
+.status-driving-route {
+  color: #5b21b6 !important;
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+}
+
+/* 5. افتراضي — رمادي محايد */
+.status-default {
+  color: #475569 !important;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}

@@ -1,4 +1,5 @@
 @import '../../../../shared/styles/action-buttons.css';
+@import '../../../../shared/styles/status-badges.css';
 
 :host {
   display: block;
@@ -213,7 +214,6 @@
 }
 
 /* ---------- Badges ---------- */
-.status-badge,
 .review-badge,
 .reviewed-badge {
   display: inline-flex;
@@ -227,19 +227,6 @@
   font-weight: 600;
   white-space: nowrap;
 }
-
-.status-present { color: #065f46; background: #86efac; border-color: #16a34a; }
-.status-online { color: #164e63; background: #67e8f9; border-color: #0891b2; }
-.status-late { color: #78350f; background: #fcd34d; border-color: #d97706; }
-.status-early { color: #581c87; background: #d8b4fe; border-color: #9333ea; }
-.status-absent { color: #7f1d1d; background: #fca5a5; border-color: #dc2626; }
-.status-missing-checkout { color: #7c2d12; background: #fdba74; border-color: #ea580c; }
-.status-abandoned-work { color: #450a0a; background: #f87171; border-color: #b91c1c; }
-.status-personal-leave { color: #1e3a8a; background: #93c5fd; border-color: #2563eb; }
-.status-on-leave { color: #0c4a6e; background: #7dd3fc; border-color: #0284c7; }
-.status-mission { color: #312e81; background: #a5b4fc; border-color: #4f46e5; }
-.status-driving-route { color: #713f12; background: #fde047; border-color: #ca8a04; }
-.status-default { color: #334155; background: #cbd5e1; border-color: #64748b; }
 
 .review-badge { color: #991b1b; background: #ffeaea; border-color: #f7b8b8; }
 .reviewed-badge { color: #166534; background: #e6f7ec; border-color: #b7e4c7; }

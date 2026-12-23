@@ -1468,7 +1468,6 @@ export class EmployeesComponent implements OnInit {
       'وقت الانصراف': row.actualOut || row.checkOut || row.out || '-',
       'ساعات العمل': this.formatWorkedHours(row.workedMinutes),
       'دقائق التأخير': row.lateMinutes != null ? row.lateMinutes : '-',
-      'دقائق الإضافي': row.overtimeMinutes != null ? row.overtimeMinutes : '-',
       الحالة: this.getStatusLabel(row.status),
     }));
 

@@ -1,3 +1,5 @@
+@import '../../../../shared/styles/status-badges.css';
+
 /* ==========================================
    تنسيق الصفحة العامة والمستوعب الرئيسي
    ========================================== */
@@ -60,16 +62,6 @@
   flex-direction: column;
   gap: 8px;
   align-items: flex-start;
-}
-
-.hero-badge {
-  background-color: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
-  font-size: 0.8rem;
-  font-weight: bold;
-  padding: 4px 12px;
-  border-radius: 20px;
-  letter-spacing: 0.5px;
 }
 
 .hero-title h1 {
@@ -220,12 +212,6 @@
   border: 1px solid #e2e8f0;
 }
 
-.notes-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .note-item {
   display: flex;
   align-items: center;
@@ -269,34 +255,6 @@
   background: #dc2626;
   color: #ffffff;
   transform: translateY(-1px);
-}
-
-.notes-cell-btn {
-  padding: 7px 12px;
-  font-size: 0.85rem;
-  background: linear-gradient(135deg, #65e4e9, #2dd4bf);
-  color: #ffffff;
-  border: none;
-  border-radius: 999px;
-  font-weight: 700;
-  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
-  transition: all 0.2s ease;
-  cursor: pointer !important;
-}
-
-.notes-cell-btn:hover {
-  transform: translateY(-1px);
-}
-
-.notes-cell-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-.notes-trigger-btn {
-  padding: 8px 14px;
-  font-size: 0.9rem;
 }
 
 .notes-modal-backdrop {
@@ -536,19 +494,19 @@ table th:nth-child(1) {
 } /* التاريخ */
 table th:nth-child(2) {
   width: 9%;
-} /* وقت الحضور */
+} /* ميعاد الحضور */
 table th:nth-child(3) {
   width: 9%;
-} /* وقت الانصراف */
+} /* فترة التأخير */
 table th:nth-child(4) {
   width: 9%;
-} /* معاد الحضور */
+} /* ميعاد الانصراف */
 table th:nth-child(5) {
   width: 9%;
-} /* معاد الانصراف */
+} /* وقت الحضور */
 table th:nth-child(6) {
   width: 9%;
-} /* وقت السماح */
+} /* وقت الانصراف */
 table th:nth-child(7) {
   width: 9%;
 } /* ساعات العمل */
@@ -556,14 +514,17 @@ table th:nth-child(8) {
   width: 9%;
 } /* دقائق التأخير */
 table th:nth-child(9) {
-  width: 9%;
-} /* دقائق الإضافي */
-table th:nth-child(10) {
-  width: 8%;
+  width: 14%;
 } /* الحالة */
-table th:nth-child(11) {
-  width: 11%;
+table th:nth-child(10) {
+  width: 12%;
 } /* ملاحظات */
+
+td .status-badge {
+  white-space: normal;
+  min-width: 0;
+  max-width: 100%;
+}
 
 /* ==========================================
    التجاوب مع الحالات الخاصة (فارغ / تحميل)

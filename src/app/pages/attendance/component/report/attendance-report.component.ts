@@ -2,7 +2,10 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PaginationComponent } from '../../../../shared/pagination/pagination.component';
-import { getAttendanceStatusLabel } from '../../../../shared/utils/attendance-status.util';
+import {
+  getAttendanceStatusClass,
+  getAttendanceStatusLabel,
+} from '../../../../shared/utils/attendance-status.util';
 import { formatGraceDeadline } from '../../../../shared/utils/time-format.util';
 import { AttendanceNoteEntry, DailyAttendanceRowDto } from '../../model/models';
 import { MatIconModule } from '@angular/material/icon';
@@ -98,33 +101,7 @@ export class AttendanceReportComponent {
   }
 
   getStatusClass(status: string | null | undefined): string {
-    const value = String(status || '').trim();
-    switch (value) {
-      case 'Present':
-        return 'status-present';
-      case 'Absent':
-        return 'status-absent';
-      case 'Late':
-        return 'status-late';
-      case 'EarlyDeparture':
-        return 'status-early';
-      case 'MissingCheckOut':
-        return 'status-missing-checkout';
-      case 'AbandonedWork':
-        return 'status-abandoned-work';
-      case 'PersonalLeave':
-        return 'status-personal-leave';
-      case 'Mission':
-        return 'status-mission';
-      case 'DrivingRoute':
-        return 'status-driving-route';
-      case 'OnLeave':
-        return 'status-on-leave';
-      case 'Online':
-        return 'status-online';
-      default:
-        return 'status-default';
-    }
+    return getAttendanceStatusClass(status);
   }
 
   isManuallyEdited(row: DailyAttendanceRowDto): boolean {

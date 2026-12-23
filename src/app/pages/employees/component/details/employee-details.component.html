@@ -105,10 +105,6 @@
         <strong>{{ selectedEmployeeForDetails?.scheduleIn || '-' }}</strong>
       </div>
       <div class="info-box">
-        <span>وقت الانصراف</span>
-        <strong>{{ selectedEmployeeForDetails?.scheduleOut || '-' }}</strong>
-      </div>
-      <div class="info-box">
         <span>فترة التأخير</span>
         <strong>{{
           formatGraceDeadline(
@@ -116,6 +112,10 @@
             selectedEmployeeForDetails?.graceTime
           )
         }}</strong>
+      </div>
+      <div class="info-box">
+        <span>وقت الانصراف</span>
+        <strong>{{ selectedEmployeeForDetails?.scheduleOut || '-' }}</strong>
       </div>
     </div>
   </div>
@@ -203,15 +203,13 @@
         <thead>
           <tr>
             <th>التاريخ</th>
-
             <th>ميعاد الحضور</th>
+            <th>فترة التأخير</th>
             <th>ميعاد الانصراف</th>
             <th>وقت الحضور</th>
             <th>وقت الانصراف</th>
-            <th>فترة التأخير</th>
             <th>ساعات العمل</th>
             <th>دقائق التأخير</th>
-            <th>الوقت الاضافي</th>
             <th>الحالة</th>
             <th>ملاحظات</th>
           </tr>
@@ -220,14 +218,17 @@
           <tr *ngFor="let row of employeeDetailsRows">
             <td>{{ row.date || '-' }}</td>
             <td>{{ row.scheduleIn || '-' }}</td>
+            <td>{{ formatGraceDeadline(row.scheduleIn, row.graceTime) }}</td>
             <td>{{ row.scheduleOut || '-' }}</td>
             <td>{{ row.actualIn || '-' }}</td>
             <td>{{ row.actualOut || '-' }}</td>
-            <td>{{ formatGraceDeadline(row.scheduleIn, row.graceTime) }}</td>
             <td>{{ formatMinutesToHours(row.workedMinutes) }}</td>
             <td>{{ row.lateMinutes != null ? row.lateMinutes : '-' }}</td>
-            <td>{{ row.overtimeMinutes != null ? row.overtimeMinutes : '-' }}</td>
-            <td>{{ getStatusLabel(row.status) }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(row.status)">
+                {{ getStatusLabel(row.status) }}
+              </span>
+            </td>
             <td>
               <div class="attendance-notes-cell">
                 <button
