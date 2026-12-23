@@ -48,17 +48,17 @@
           <span>🖨️</span>
           <b>شيت البصمة</b>
         </a>
-
-        <a
-          routerLink="/dashboard/departments"
-          routerLinkActive="active"
-          [matTooltip]="isSidebarCollapsed ? 'الإدارات' : ''"
-          matTooltipPosition="left"
-        >
-          <span>🏢</span>
-          <b>الإدارات</b>
-        </a>
       }
+
+      <a
+        routerLink="/dashboard/departments"
+        routerLinkActive="active"
+        [matTooltip]="isSidebarCollapsed ? 'الإدارات' : ''"
+        matTooltipPosition="left"
+      >
+        <span>🏢</span>
+        <b>الإدارات</b>
+      </a>
 
       <a
         routerLink="/dashboard/reports"
@@ -98,8 +98,6 @@
         <h2>مرحباً بك {{ userName }} 👋</h2>
         <p>إدارة نظام البصمة الإلكتروني</p>
       </div>
-
-      <span class="role-badge">{{ userRole }}</span>
     </header>
 
     <main class="page-content">

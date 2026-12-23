@@ -4,6 +4,7 @@ import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { EmployeesComponent } from './pages/employees/component/employees.component';
 import { AttendanceComponent } from './pages/attendance/component/attendance.component';
 import { LoginComponent } from '../app/auth/Components/login/login.component';
+import { superAdminGuard } from './auth/guards/super-admin.guard';
 import { FingerprintSheetComponent } from './pages/fingerprint-sheet/component/fingerprint-sheet.component';
 
 // ✅ المسارات الصحيحة والدقيقة 100% متوافقة مع مجلدات مشروعك الفعلي:
@@ -30,11 +31,13 @@ export const routes: Routes = [
           },
           {
             path: 'add', 
-            component: EmployeeFormComponent // ✅ نستخدم نفس مكون الفورم المشترك للإضافة مباشرة
+            component: EmployeeFormComponent, // ✅ نستخدم نفس مكون الفورم المشترك للإضافة مباشرة
+            canActivate: [superAdminGuard]
           },
           {
             path: 'edit/:id', 
-            component: EmployeeEditComponent
+            component: EmployeeEditComponent,
+            canActivate: [superAdminGuard]
           },
           {
             path: 'details/:id', 
@@ -55,7 +58,8 @@ export const routes: Routes = [
       },
       {
         path: 'fingerprint-sheet',
-        component: FingerprintSheetComponent
+        component: FingerprintSheetComponent,
+        canActivate: [superAdminGuard]
       },
       {
         path: 'departments',

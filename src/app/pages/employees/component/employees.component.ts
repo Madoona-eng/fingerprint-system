@@ -107,7 +107,7 @@ export class EmployeesComponent implements OnInit {
 
   private employeeDetailsAllRows: any[] = [];
 
-  activeEmployeePage: EmployeePage = 'upload';
+  activeEmployeePage: EmployeePage = 'list';
 
   excelEmployees: Employee[] = [];
   excelFileName = '';
@@ -422,9 +422,16 @@ export class EmployeesComponent implements OnInit {
       this.openEmployeePage(requestedPage, null);
     });
     this.loadEmployees();
-    this.loadSystemSettings();
+    if (this.isSuperAdmin) {
+      this.loadSystemSettings();
+    }
   }
   openEmployeePage(page: EmployeePage, id: number | null = null): void {
+    if (!this.isSuperAdmin && (page === 'upload' || page === 'form' || page === 'edit')) {
+      page = 'list';
+      id = null;
+    }
+
     if (page === 'form') {
       this.selectedEmployeeId = null;
       this.employeeForm.reset();
@@ -1574,6 +1581,9 @@ export class EmployeesComponent implements OnInit {
   }
 
   openDeleteModal(emp: Employee): void {
+    if (!this.isSuperAdmin) {
+      return;
+    }
     if (!emp || !emp.id) {
       this.errorMessage = 'لا يمكن حذف هذا الموظف لأن معرفه غير متوفر';
       return;
@@ -1612,6 +1622,9 @@ export class EmployeesComponent implements OnInit {
   }
 
   deleteEmployee(id: number): void {
+    if (!this.isSuperAdmin) {
+      return;
+    }
     this.isLoading = true;
     this.errorMessage = '';
     this.successMessage = '';
@@ -1644,6 +1657,9 @@ export class EmployeesComponent implements OnInit {
   }
 
   saveEmployee(): void {
+    if (!this.isSuperAdmin) {
+      return;
+    }
     if (this.employeeForm.invalid) {
       this.employeeForm.markAllAsTouched();
       this.pendingDeleteId = null;

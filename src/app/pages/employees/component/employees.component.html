@@ -1,5 +1,5 @@
 <div class="employees-page" dir="rtl">
-  <section class="employee-page-tabs">
+  <section class="employee-page-tabs" *ngIf="isSuperAdmin">
     <button
       type="button"
       [class.active]="activeEmployeePage === 'upload'"
@@ -33,6 +33,7 @@
   <ng-container [ngSwitch]="activeEmployeePage">
     <section *ngSwitchCase="'form'">
       <app-employee-form
+        *ngIf="isSuperAdmin"
         [employeeForm]="employeeForm"
         [selectedEmployeeId]="selectedEmployeeId"
         [isSaving]="isSaving"
@@ -51,7 +52,7 @@
     </section>
 
     <section *ngSwitchCase="'upload'" class="employee-sub-page">
-      <section class="excel-upload-card">
+      <section class="excel-upload-card" *ngIf="isSuperAdmin">
         <div class="upload-info">
           <h3>رفع شيت الموظفين</h3>   
         </div>
@@ -308,6 +309,7 @@
 
     <section *ngSwitchCase="'edit'" class="employee-sub-page">
       <app-employee-edit
+        *ngIf="isSuperAdmin"
         [employeeForm]="employeeForm"
         [selectedEmployeeId]="selectedEmployeeId"
         [isSaving]="isSaving"

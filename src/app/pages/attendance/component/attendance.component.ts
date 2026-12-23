@@ -150,6 +150,9 @@ export class AttendanceComponent implements OnInit {
   // ============================================================
   ngOnInit(): void {
     this.checkUserRole();
+    if (!this.isSuperAdmin) {
+      this.activeAttendancePage = 'report';
+    }
     this.loadRouteOptions();
     this.initializeDepartments();
   }
@@ -159,7 +162,7 @@ export class AttendanceComponent implements OnInit {
   // ============================================================
   checkUserRole(): void {
     const role = this.authService.getUserRole();
-    this.isSuperAdmin = role === 'SuperAdmin';
+    this.isSuperAdmin = (role || '').trim().toLowerCase() === 'superadmin';
 
     if (this.isSuperAdmin) {
       this.loadLocations();
@@ -538,6 +541,9 @@ export class AttendanceComponent implements OnInit {
   // openAttendancePage
   // ============================================================
   openAttendancePage(page: 'import' | 'report' | 'lateSummary' | 'edit'): void {
+    if (!this.isSuperAdmin && page === 'import') {
+      page = 'report';
+    }
     this.activeAttendancePage = page;
 
     if (page === 'lateSummary' && !this.lateSummaryFromDisplay && !this.lateSummaryToDisplay) {

@@ -3,16 +3,23 @@
     <header class="departments-header">
       <div>
         <h1>الإدارات</h1>
-        <p>عرض الإدارات حسب الموقع وإضافة إدارة جديدة</p>
+        <p>
+          {{ isSuperAdmin ? 'عرض الإدارات حسب الموقع وإضافة إدارة جديدة' : 'عرض الإدارات والبحث فيها' }}
+        </p>
       </div>
 
-      <button type="button" class="add-department-btn" (click)="openCreateModal()">
+      <button
+        *ngIf="isSuperAdmin"
+        type="button"
+        class="add-department-btn"
+        (click)="openCreateModal()"
+      >
         ➕ إضافة إدارة جديدة
       </button>
     </header>
 
     <div class="departments-filters">
-      <div class="filter-field">
+      <div class="filter-field" *ngIf="isSuperAdmin">
         <label for="locationFilter">الموقع</label>
         <select id="locationFilter" [(ngModel)]="selectedLocationId">
           <option [ngValue]="null">جميع المواقع</option>
@@ -93,14 +100,14 @@
             <tr>
               <th class="col-index">#</th>
               <th>اسم الإدارة</th>
-              <th class="col-location">الموقع</th>
+              <th class="col-location" *ngIf="isSuperAdmin">الموقع</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let dep of filteredDepartments; let i = index">
               <td class="index-cell">{{ i + 1 }}</td>
               <td class="name-cell">{{ dep.name }}</td>
-              <td class="location-cell">
+              <td class="location-cell" *ngIf="isSuperAdmin">
                 <span
                   class="location-badge"
                   [class.location-qeadat]="dep.locationId === 2"
@@ -117,7 +124,7 @@
 </div>
 
 <!-- Modal: إضافة إدارة جديدة -->
-<div class="modal-backdrop" *ngIf="showCreateModal" (click)="closeCreateModal()">
+<div class="modal-backdrop" *ngIf="isSuperAdmin && showCreateModal" (click)="closeCreateModal()">
   <div class="modal-card" dir="rtl" (click)="$event.stopPropagation()">
     <header class="modal-header">
       <h2>➕ إضافة إدارة جديدة</h2>

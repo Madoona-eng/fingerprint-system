@@ -4,6 +4,7 @@
   ========================================== -->
   <section class="attendance-page-tabs">
     <button
+      *ngIf="isSuperAdmin"
       type="button"
       class="tab-import"
       [class.active]="activeAttendancePage === 'import'"
@@ -34,6 +35,7 @@
   <ng-container [ngSwitch]="activeAttendancePage">
     <section *ngSwitchCase="'import'" class="attendance-sub-page">
       <app-attendance-import
+        *ngIf="isSuperAdmin"
         [excelFileName]="excelFileName"
         [successMessage]="successMessage"
         [importSummary]="importSummary"

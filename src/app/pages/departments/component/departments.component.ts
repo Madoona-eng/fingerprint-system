@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { AuthService } from '../../../auth/Services/auth.service';
 import { exportToExcel } from '../../../shared/utils/excel.util';
 import { DepartmentItem, LocationItem } from '../model/models';
 import { DepartmentsService } from '../service/departments.service';
@@ -15,6 +16,7 @@ import { DepartmentsService } from '../service/departments.service';
   styleUrls: ['./departments.component.css'],
 })
 export class DepartmentsComponent implements OnInit {
+  isSuperAdmin = false;
   locations: LocationItem[] = [];
   departments: DepartmentItem[] = [];
 
@@ -32,10 +34,16 @@ export class DepartmentsComponent implements OnInit {
   isCreating = false;
   createErrorMessage = '';
 
-  constructor(private departmentsService: DepartmentsService) {}
+  constructor(
+    private departmentsService: DepartmentsService,
+    private authService: AuthService,
+  ) {}
 
   ngOnInit(): void {
-    this.loadLocations();
+    this.isSuperAdmin = (this.authService.getUserRole() || '').trim().toLowerCase() === 'superadmin';
+    if (this.isSuperAdmin) {
+      this.loadLocations();
+    }
     this.loadDepartments();
   }
 
@@ -98,16 +106,24 @@ export class DepartmentsComponent implements OnInit {
       return;
     }
 
-    const rows = this.filteredDepartments.map((dep, index) => ({
-      '#': index + 1,
-      'اسم الإدارة': dep.name,
-      الموقع: dep.locationName,
-    }));
+    const rows = this.filteredDepartments.map((dep, index) =>
+      this.isSuperAdmin
+        ? {
+            '#': index + 1,
+            'اسم الإدارة': dep.name,
+            الموقع: dep.locationName,
+          }
+        : {
+            '#': index + 1,
+            'اسم الإدارة': dep.name,
+          },
+    );
 
     exportToExcel(rows, 'الإدارات', 'الإدارات');
   }
 
   openCreateModal(): void {
+    if (!this.isSuperAdmin) return;
     this.newDepartmentName = '';
     this.newDepartmentLocationId =
       this.selectedLocationId ?? (this.locations.length > 0 ? this.locations[0].id : null);
@@ -121,6 +137,7 @@ export class DepartmentsComponent implements OnInit {
   }
 
   submitCreateDepartment(): void {
+    if (!this.isSuperAdmin) return;
     const trimmedName = this.newDepartmentName.trim();
     if (!trimmedName) {
       this.createErrorMessage = 'يُرجى إدخال اسم الإدارة';

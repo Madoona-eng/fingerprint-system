@@ -38,14 +38,15 @@ export class ReportsComponent implements OnInit {
 
   ngOnInit(): void {
     this.setTodayDate();
-    this.loadLocations();
-    if (!this.isSuperAdminUser) {
+    if (this.isSuperAdminUser) {
+      this.loadLocations();
+    } else {
       this.loadAnalytics();
     }
   }
 
   get isSuperAdminUser(): boolean {
-    return this.authService.getUserRole()?.trim() === 'SuperAdmin';
+    return (this.authService.getUserRole() || '').trim().toLowerCase() === 'superadmin';
   }
 
   setTodayDate(): void {

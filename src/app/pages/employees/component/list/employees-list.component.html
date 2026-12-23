@@ -134,7 +134,11 @@
           <td>{{ emp.scheduleOut }}</td>
           <td>
             <div class="row-actions">
-              <span class="edit-wrap" [class.tooltip-disabled]="shouldDisableEditAction">
+              <span
+                *ngIf="isSuperAdmin"
+                class="edit-wrap"
+                [class.tooltip-disabled]="shouldDisableEditAction"
+              >
                 <button
                   mat-icon-button
                   type="button"
@@ -168,6 +172,7 @@
               </button>
 
               <button
+                *ngIf="isSuperAdmin"
                 mat-icon-button
                 type="button"
                 class="act delete"
