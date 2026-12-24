@@ -2012,9 +2012,6 @@ export class EmployeesComponent implements OnInit {
         this.excelErrorMessage = '';
 
         this.autoImportEmployees();
-
-        console.log('Employees JSON:', this.getEmployeesImportPayload());
-        console.log('Excel Row Errors:', this.excelRowErrors);
       } catch (error) {
         console.log(error);
         this.excelErrorMessage = 'حدث خطأ أثناء قراءة ملف Excel';
@@ -2347,9 +2344,6 @@ export class EmployeesComponent implements OnInit {
 
     this.employeesService.bulkImportEmployees(payload, this.selectedLocationId!).subscribe({
       next: (response) => {
-        console.log('Bulk import response:', response);
-        console.log('Bulk import response JSON:', JSON.stringify(response, null, 2));
-
         this.hasImportedCurrentSheet = true;
         this.isImporting = false;
 
@@ -2398,12 +2392,6 @@ export class EmployeesComponent implements OnInit {
           this.openMissingDialog();
         }
 
-        console.log('Missing Departments From API Response:');
-        console.table(this.missingDepartmentNames);
-
-        console.table(this.bulkImportErrors.slice(0, 50));
-        console.table(this.getFailureReasonsSummary(this.bulkImportErrors));
-
         if (successCount === 0 && skippedCount === 0 && failedCount === 0) {
           this.excelSuccessMessage = `تم إرسال ${payload.length} موظف للسيستم، لكن السيرفر لم يرجع أرقام الحفظ بوضوح. راجعي Response في Console.`;
         } else {
@@ -2425,7 +2413,6 @@ export class EmployeesComponent implements OnInit {
         this.loadEmployees();
       },
       error: (err) => {
-        console.log('Bulk import error:', err);
         this.excelErrorMessage =
           err?.error?.message || err?.message || 'حدث خطأ أثناء حفظ بيانات الشيت في السيستم';
         this.isImporting = false;
@@ -2659,20 +2646,6 @@ export class EmployeesComponent implements OnInit {
     const firstArrayValue = Object.values(data).find((value) => Array.isArray(value));
 
     return Array.isArray(firstArrayValue) ? firstArrayValue : [];
-  }
-
-  private getFailureReasonsSummary(errors: any[]): { reason: string; count: number }[] {
-    const reasonMap = new Map<string, number>();
-
-    errors.forEach((item) => {
-      const reason = String(item?.reason || 'سبب غير معروف').trim();
-      reasonMap.set(reason, (reasonMap.get(reason) || 0) + 1);
-    });
-
-    return Array.from(reasonMap.entries()).map(([reason, count]) => ({
-      reason,
-      count,
-    }));
   }
 
   clearExcelData(): void {
