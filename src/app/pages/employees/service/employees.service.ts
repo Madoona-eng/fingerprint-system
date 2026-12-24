@@ -7,6 +7,7 @@ import {
   BulkDeleteResult,
   BulkImportEmployeePayload,
   BulkImportEmployeesRequest,
+  DeletedEmployeesPagedData,
   Employee,
   EmployeePayload,
   EmployeesPagedData,
@@ -141,6 +142,43 @@ export class EmployeesService {
     return this.http.delete<any>(`${this.apiUrl}/${id}`, {
       headers: this.getHeaders(),
     });
+  }
+
+  getDeletedEmployees(
+    search: string = '',
+    pageNumber: number = 1,
+    pageSize: number = 10,
+    departmentId: number | null = null,
+    locationId: number | null = null,
+  ): Observable<ApiResponse<DeletedEmployeesPagedData>> {
+    let params = new HttpParams()
+      .set('pageNumber', String(pageNumber))
+      .set('pageSize', String(pageSize));
+
+    if (search && search.trim()) {
+      params = params.set('search', search.trim());
+    }
+
+    if (departmentId !== null && departmentId !== undefined && departmentId > 0) {
+      params = params.set('departmentId', String(departmentId));
+    }
+
+    if (locationId !== null && locationId !== undefined && locationId > 0) {
+      params = params.set('locationId', String(locationId));
+    }
+
+    return this.http.get<ApiResponse<DeletedEmployeesPagedData>>(`${this.apiUrl}/deleted`, {
+      headers: this.getHeaders(),
+      params,
+    });
+  }
+
+  restoreEmployee(id: number): Observable<ApiResponse<boolean>> {
+    return this.http.put<ApiResponse<boolean>>(
+      `${this.apiUrl}/${id}/restore`,
+      {},
+      { headers: this.getHeaders() },
+    );
   }
 
   bulkDeleteEmployees(

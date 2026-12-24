@@ -69,6 +69,14 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'deleted-employees',
+        loadComponent: () =>
+          import('./pages/employees/component/deleted/deleted-employees.component').then(
+            (m) => m.DeletedEmployeesComponent
+          ),
+        canActivate: [superAdminGuard]
+      },
+      {
         path: '',
         redirectTo: 'employees',
         pathMatch: 'full'

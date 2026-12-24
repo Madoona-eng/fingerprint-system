@@ -1,0 +1,142 @@
+<section class="emp-card" dir="rtl">
+  <header class="emp-head">
+    <div class="emp-title">
+      <mat-icon>delete_sweep</mat-icon>
+      <h3>الموظفون المحذوفون</h3>
+    </div>
+    <span class="emp-count">{{ totalCount }} موظف</span>
+  </header>
+
+  <div class="emp-toolbar">
+    <label class="search-field">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="ابحث بالكود أو الاسم"
+        [(ngModel)]="searchTerm"
+        [ngModelOptions]="{ standalone: true }"
+        (keyup.enter)="onApplyFilter()"
+      />
+    </label>
+
+    <select
+      class="filter-select"
+      [ngModel]="selectedLocationId"
+      (ngModelChange)="onLocationChange($event)"
+      [ngModelOptions]="{ standalone: true }"
+    >
+      <option [ngValue]="null">كل الأماكن</option>
+      <option *ngFor="let loc of locationOptions" [ngValue]="loc.id">{{ loc.name }}</option>
+    </select>
+
+    <select
+      class="filter-select"
+      [(ngModel)]="departmentId"
+      [ngModelOptions]="{ standalone: true }"
+    >
+      <option [ngValue]="null">كل الإدارات</option>
+      <option *ngFor="let dep of departmentOptions" [ngValue]="dep.id">{{ dep.name }}</option>
+    </select>
+
+    <button mat-flat-button type="button" class="btn-apply" (click)="onApplyFilter()">
+      <mat-icon>filter_alt</mat-icon>
+      تطبيق الفلترة
+    </button>
+    <button mat-stroked-button type="button" class="btn-clear" (click)="onClearFilter()">
+      <mat-icon>filter_alt_off</mat-icon>
+      مسح الفلترة
+    </button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="loading-bar" *ngIf="isLoading"></div>
+
+  <div class="table-wrapper" [class.is-loading]="isLoading">
+    <table class="emp-table">
+      <thead>
+        <tr>
+          <th>الكود</th>
+          <th>الاسم</th>
+          <th>الإدارة</th>
+          <th>المكان</th>
+          <th>ميعاد الحضور</th>
+          <th>فترة التأخير</th>
+          <th>ميعاد الانصراف</th>
+          <th>تاريخ الحذف</th>
+          <th>حُذف بواسطة</th>
+          <th>الإجراء</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let emp of deletedEmployees">
+          <td>{{ emp.employeeCode }}</td>
+          <td>{{ emp.name }}</td>
+          <td>{{ emp.departmentName || '-' }}</td>
+          <td>{{ emp.locationName || '-' }}</td>
+          <td>{{ formatTime(emp.scheduleIn) }}</td>
+          <td>{{ formatGraceDeadline(emp.scheduleIn, emp.graceTime) }}</td>
+          <td>{{ formatTime(emp.scheduleOut) }}</td>
+          <td>{{ formatDateTime(emp.deletedAt) }}</td>
+          <td>{{ emp.deletedByUserName || '-' }}</td>
+          <td>
+            <button
+              mat-flat-button
+              type="button"
+              class="btn-restore"
+              (click)="openRestoreConfirm(emp)"
+              [disabled]="restoringId === emp.id"
+            >
+              <mat-icon>restore_from_trash</mat-icon>
+              استرجاع
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="!isLoading && deletedEmployees.length === 0">
+          <td colspan="10" class="empty-state">لا يوجد موظفون محذوفون مطابقون للبحث</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <app-pagination
+    *ngIf="totalPages > 1"
+    [pageNumber]="pageNumber"
+    [totalPages]="totalPages"
+    (pageChange)="onPageChange($event)"
+  ></app-pagination>
+
+  <div class="modal-backdrop" *ngIf="confirmRestoreEmployee" (click)="cancelRestore()">
+    <div class="modal-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-icon-badge">
+        <mat-icon>restore_from_trash</mat-icon>
+      </div>
+      <h4>تأكيد استرجاع الموظف</h4>
+      <p class="modal-text">
+        هل أنت متأكد من استرجاع الموظف
+        <strong>{{ confirmRestoreEmployee.name }}</strong>
+        <span class="modal-code">(كود: {{ confirmRestoreEmployee.employeeCode }})</span>
+        وتفعيله مرة أخرى في النظام؟
+      </p>
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="modal-btn confirm-action"
+          (click)="confirmRestore()"
+          [disabled]="restoringId !== null"
+        >
+          {{ restoringId !== null ? 'جاري الاسترجاع...' : 'تأكيد الاسترجاع' }}
+        </button>
+        <button
+          type="button"
+          class="modal-btn cancel-action"
+          (click)="cancelRestore()"
+          [disabled]="restoringId !== null"
+        >
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

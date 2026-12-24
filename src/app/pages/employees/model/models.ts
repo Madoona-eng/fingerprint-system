@@ -113,3 +113,28 @@ export interface EmployeesPagedData {
   hasNextPage: boolean;
   hasPreviousPage: boolean;
 }
+
+export interface DeletedEmployee {
+  id: number;
+  employeeCode: string;
+  name: string;
+  departmentId: number;
+  departmentName?: string | null;
+  locationId: number;
+  locationName?: string | null;
+  scheduleIn: string;
+  scheduleOut: string;
+  graceTime: string;
+  deletedAt?: string | null;
+  deletedByUserName?: string | null;
+}
+
+export interface DeletedEmployeesPagedData {
+  items: DeletedEmployee[];
+  pageNumber: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}

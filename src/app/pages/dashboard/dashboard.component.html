@@ -69,6 +69,18 @@
         <span>📊</span>
         <b>عرض التقرير</b>
       </a>
+
+      @if (userRole.toLowerCase() === 'superadmin') {
+        <a
+          routerLink="/dashboard/deleted-employees"
+          routerLinkActive="active"
+          [matTooltip]="isSidebarCollapsed ? 'الموظفون المحذوفون' : ''"
+          matTooltipPosition="left"
+        >
+          <span>🗑️</span>
+          <b>الموظفون المحذوفون</b>
+        </a>
+      }
       </nav>
 
     @if (!isSidebarCollapsed) {
