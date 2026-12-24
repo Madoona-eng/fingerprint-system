@@ -239,6 +239,19 @@
               </button>
             </div>
 
+            <div *ngIf="bulkImportErrors.length > 0" class="information-message info-failed">
+              <div class="header-information-message">
+                <span>❌ فشل استيراد {{ bulkImportErrors.length }} موظف</span>
+              </div>
+              <ul class="import-employee-list">
+                <li *ngFor="let errItem of bulkImportErrors">
+                  <span class="emp-code-chip">{{ errItem.employeeCode }}</span>
+                  <span>{{ errItem.name }}</span>
+                  <span class="error-reason-text" *ngIf="errItem.reason">— {{ errItem.reason }}</span>
+                </li>
+              </ul>
+            </div>
+
             <div *ngIf="missingDeleteMessage" class="success-message">
               {{ missingDeleteMessage }}
             </div>

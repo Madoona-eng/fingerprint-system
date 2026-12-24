@@ -2419,21 +2419,8 @@ export class EmployeesComponent implements OnInit {
             `تم الاستيراد: ${successCount} تم حفظهم، ${skippedCount} تم تخطيهم، ${failedCount} فشل حفظهم.`;
         }
 
-        if (failedCount > 0 || this.bulkImportErrors.length > 0) {
-          const uniqueReasons = Array.from(
-            new Set(
-              this.bulkImportErrors
-                .map((item: any) => item?.reason)
-                .filter((reason: string) => !!reason && reason.trim() !== ''),
-            ),
-          );
-
-          const reasonsText =
-            uniqueReasons.length > 0
-              ? uniqueReasons.map((reason) => `• ${reason}`).join('\n')
-              : 'راجعي تفاصيل الأخطاء أدناه';
-
-          this.excelErrorMessage = `فشل حفظ ${failedCount || this.bulkImportErrors.length} موظف.\n${reasonsText}`;
+        if (failedCount > 0 && this.bulkImportErrors.length === 0) {
+          this.excelErrorMessage = `فشل حفظ ${failedCount} موظف.`;
         }
         this.loadEmployees();
       },

@@ -388,6 +388,17 @@
   border: 1px solid #fde68a;
 }
 
+.information-message.info-failed {
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.error-reason-text {
+  color: #7f1d1d;
+  font-size: 13px;
+}
+
 .header-information-message {
   font-weight: 700;
   font-size: 14.5px;
