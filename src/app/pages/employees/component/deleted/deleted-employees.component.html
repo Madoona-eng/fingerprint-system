@@ -46,6 +46,16 @@
       <mat-icon>filter_alt_off</mat-icon>
       مسح الفلترة
     </button>
+    <button
+      mat-flat-button
+      type="button"
+      class="btn-export"
+      (click)="onExportExcel()"
+      [disabled]="isExporting || isLoading"
+    >
+      <mat-icon>table_view</mat-icon>
+      {{ isExporting ? 'جاري التصدير...' : 'تصدير إكسيل' }}
+    </button>
   </div>
 
   <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>

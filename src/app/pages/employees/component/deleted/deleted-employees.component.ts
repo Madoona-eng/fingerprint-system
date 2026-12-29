@@ -3,7 +3,9 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { firstValueFrom } from 'rxjs';
 import { PaginationComponent } from '../../../../shared/pagination/pagination.component';
+import { exportToExcel } from '../../../../shared/utils/excel.util';
 import { formatGraceDeadline } from '../../../../shared/utils/time-format.util';
 import { DeletedEmployee } from '../../model/models';
 import { EmployeesService } from '../../service/employees.service';
@@ -30,6 +32,7 @@ export class DeletedEmployeesComponent implements OnInit {
   totalPages = 0;
 
   isLoading = false;
+  isExporting = false;
   restoringId: number | null = null;
   confirmRestoreEmployee: DeletedEmployee | null = null;
 
@@ -105,8 +108,7 @@ export class DeletedEmployeesComponent implements OnInit {
         },
         error: (err) => {
           this.isLoading = false;
-          this.errorMessage =
-            err?.error?.message || 'حدث خطأ أثناء تحميل الموظفين المحذوفين';
+          this.errorMessage = err?.error?.message || 'حدث خطأ أثناء تحميل الموظفين المحذوفين';
         },
       });
   }
@@ -128,6 +130,72 @@ export class DeletedEmployeesComponent implements OnInit {
   onPageChange(page: number): void {
     this.pageNumber = page;
     this.loadDeletedEmployees();
+  }
+
+  async onExportExcel(): Promise<void> {
+    if (this.isExporting) return;
+
+    this.isExporting = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    const exportPageSize = 1000;
+    const allDeletedEmployees: DeletedEmployee[] = [];
+    let page = 1;
+    let totalPages = 1;
+
+    try {
+      while (page <= totalPages) {
+        const res = await firstValueFrom(
+          this.employeesService.getDeletedEmployees(
+            this.searchTerm,
+            page,
+            exportPageSize,
+            this.departmentId,
+            this.selectedLocationId,
+          ),
+        );
+
+        if (!res?.isSuccess) {
+          this.errorMessage = res?.message || 'فشل تصدير ملف Excel';
+          return;
+        }
+
+        const items = res.data?.items ?? [];
+        totalPages = res.data?.totalPages || 1;
+        allDeletedEmployees.push(...items);
+        page++;
+      }
+    } catch (err: any) {
+      console.error('Failed to fetch deleted employees for export', err);
+      this.errorMessage = err?.error?.message || 'فشل تصدير ملف Excel';
+      return;
+    } finally {
+      this.isExporting = false;
+    }
+
+    if (allDeletedEmployees.length === 0) {
+      this.errorMessage = 'لا توجد بيانات موظفين محذوفين للتصدير';
+      return;
+    }
+
+    const exportData = allDeletedEmployees.map((emp) => ({
+      الكود: emp.employeeCode || '-',
+      الاسم: emp.name || '-',
+      الإدارة: emp.departmentName || '-',
+      المكان: emp.locationName || '-',
+      'ميعاد الحضور': this.formatTime(emp.scheduleIn),
+      'فترة التأخير': this.formatGraceDeadline(emp.scheduleIn, emp.graceTime),
+      'ميعاد الانصراف': this.formatTime(emp.scheduleOut),
+      'تاريخ الحذف': this.formatDateTime(emp.deletedAt),
+      'حُذف بواسطة': emp.deletedByUserName || '-',
+    }));
+
+    exportToExcel(exportData, 'الموظفون المحذوفون', 'الموظفون المحذوفون', [], undefined, [
+      'ميعاد الحضور',
+      'فترة التأخير',
+      'ميعاد الانصراف',
+    ]);
   }
 
   openRestoreConfirm(emp: DeletedEmployee): void {
@@ -164,8 +232,7 @@ export class DeletedEmployeesComponent implements OnInit {
       error: (err) => {
         this.restoringId = null;
         this.confirmRestoreEmployee = null;
-        this.errorMessage =
-          err?.error?.message || 'حدث خطأ أثناء استرجاع الموظف';
+        this.errorMessage = err?.error?.message || 'حدث خطأ أثناء استرجاع الموظف';
       },
     });
   }
