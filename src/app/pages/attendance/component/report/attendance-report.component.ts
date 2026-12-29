@@ -29,7 +29,6 @@ export class AttendanceReportComponent {
   @Input() dateRangeStatus = '';
   @Input() dateRangeNeedsReview: boolean | null = null;
   @Input() dateRangeRoute = '';
-  @Input() routeOptions: string[] = [];
 
   private readonly statusApiValues: string[] = [
     'Present',

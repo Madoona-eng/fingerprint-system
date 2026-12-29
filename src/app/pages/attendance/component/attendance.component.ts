@@ -60,7 +60,6 @@ export class AttendanceComponent implements OnInit {
   dateRangeStatus = '';
   dateRangeNeedsReview: boolean | null = null;
   dateRangeRoute = '';
-  routeOptions: string[] = [];
   reviewingAttendanceId: number | null = null;
   employeeSearchTerm = '';
   dateRangePageNumber = 1;
@@ -153,7 +152,6 @@ export class AttendanceComponent implements OnInit {
     if (!this.isSuperAdmin) {
       this.activeAttendancePage = 'report';
     }
-    this.loadRouteOptions();
     this.initializeDepartments();
   }
 
@@ -220,33 +218,6 @@ export class AttendanceComponent implements OnInit {
       },
       error: (err) => {
         console.error('Failed to load initial departments:', err);
-      },
-    });
-  }
-
-  // ============================================================
-  // loadRouteOptions
-  // ============================================================
-  loadRouteOptions(): void {
-    this.attendanceService.getAttendanceRoutes().subscribe({
-      next: (response: any) => {
-        const data = response?.data || response;
-
-        if (Array.isArray(data)) {
-          this.routeOptions = data.map((item: any) => {
-            if (typeof item === 'string') {
-              return item;
-            }
-
-            return item?.name || item?.route || item?.value || String(item);
-          });
-        } else {
-          this.routeOptions = [];
-        }
-      },
-      error: (err) => {
-        console.log('Failed to load route options:', err);
-        this.routeOptions = [];
       },
     });
   }

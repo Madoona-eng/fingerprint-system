@@ -91,12 +91,6 @@ export class AttendanceService {
     });
   }
 
-  getAttendanceRoutes(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/routes`, {
-      headers: this.getHeaders(),
-    });
-  }
-
   getAttendanceSummary(date: string, locationId: number | null = null): Observable<any> {
     let params = new HttpParams().set('date', date);
 
