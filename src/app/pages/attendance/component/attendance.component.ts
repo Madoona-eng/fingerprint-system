@@ -12,7 +12,6 @@ import { AttendancePayload, DailyAttendanceRowDto, FingerprintPunch } from '../m
 import { AttendanceService } from '../service/attendance.service';
 import { AttendanceEditComponent } from './edit/attendance-edit.component';
 import { AttendanceImportComponent } from './import/attendance-import.component';
-import { AttendanceLateSummaryComponent } from './late-summary/attendance-late-summary.component';
 import { AttendanceReportComponent } from './report/attendance-report.component';
 
 @Component({
@@ -23,7 +22,6 @@ import { AttendanceReportComponent } from './report/attendance-report.component'
     FormsModule,
     AttendanceImportComponent,
     AttendanceReportComponent,
-    AttendanceLateSummaryComponent,
     AttendanceEditComponent,
   ],
   templateUrl: './attendance.component.html',
@@ -50,7 +48,7 @@ export class AttendanceComponent implements OnInit {
 
   private readonly emptyAttendanceMarker: null = null;
 
-  activeAttendancePage: 'import' | 'report' | 'lateSummary' | 'edit' = 'import';
+  activeAttendancePage: 'import' | 'report' | 'edit' = 'import';
 
   dateRangeRows: DailyAttendanceRowDto[] = [];
 
@@ -92,30 +90,11 @@ export class AttendanceComponent implements OnInit {
   attendanceEditErrorMessage = '';
   attendanceEditSuccessMessage = '';
 
-  lateSummaryFrom = '';
-  lateSummaryTo = '';
-  lateSummaryEmployeeId: number | null = null;
-  lateSummaryDepartmentId: number | null = null;
-  lateSummaryFromDisplay = '';
-  lateSummaryToDisplay = '';
-  lateSummaryData: any = null;
-  lateSummaryRows: any[] = [];
-  lateSummaryEmployeeSearch = '';
-  lateSummarySelectedEmployee: any = null;
-  lateSummaryPageNumber = 1;
-  lateSummaryPageSize = 50;
-  lateSummaryTotalCount = 0;
-  lateSummaryTotalPages = 0;
-  isLoadingLateSummary = false;
-  lateSummaryErrorMessage = '';
-  lateSummarySuccessMessage = '';
-
   isSuperAdmin = false;
   isDepartmentManager = false;
   canMarkReviewed = false;
   locations: { id: number; name: string }[] = [];
   selectedLocationId: number | null = null;
-  lateSummaryLocationId: number | null = null;
 
   departmentOptions: { id: number; name: string }[] = [];
 
@@ -218,7 +197,6 @@ export class AttendanceComponent implements OnInit {
     if (this.isDepartmentManager) {
       const userDepartmentId = this.authService.getUserDepartmentId();
       this.dateRangeDepartmentId = userDepartmentId;
-      this.lateSummaryDepartmentId = userDepartmentId;
       this.departmentOptions = [];
       return;
     }
@@ -373,22 +351,6 @@ export class AttendanceComponent implements OnInit {
   }
 
   // ============================================================
-  // onLateSummaryDateInputChange
-  // ============================================================
-  onLateSummaryDateInputChange(value: string, field: 'from' | 'to'): void {
-    const displayValue = String(value || '').trim();
-    const apiDate = this.displayDateToApi(displayValue);
-
-    if (field === 'from') {
-      this.lateSummaryFromDisplay = displayValue;
-      this.lateSummaryFrom = apiDate;
-    } else {
-      this.lateSummaryToDisplay = displayValue;
-      this.lateSummaryTo = apiDate;
-    }
-  }
-
-  // ============================================================
   // formatDateDisplayWhileTyping (dateRange version)
   // ============================================================
   formatDateDisplayWhileTyping(field: 'from' | 'to'): void {
@@ -431,26 +393,6 @@ export class AttendanceComponent implements OnInit {
     const year = date.getFullYear();
 
     return `${day}/${month}/${year}`;
-  }
-
-  // ============================================================
-  // onLateSummaryNativeDatePicked
-  // ============================================================
-  onLateSummaryNativeDatePicked(event: Event, field: 'from' | 'to'): void {
-    const input = event.target as HTMLInputElement;
-    const apiDate = input.value; // YYYY-MM-DD
-
-    if (!apiDate) {
-      return;
-    }
-
-    if (field === 'from') {
-      this.lateSummaryFrom = apiDate;
-      this.lateSummaryFromDisplay = this.apiDateToDisplay(apiDate);
-    } else {
-      this.lateSummaryTo = apiDate;
-      this.lateSummaryToDisplay = this.apiDateToDisplay(apiDate);
-    }
   }
 
   // ============================================================
@@ -522,15 +464,11 @@ export class AttendanceComponent implements OnInit {
   // ============================================================
   // openAttendancePage
   // ============================================================
-  openAttendancePage(page: 'import' | 'report' | 'lateSummary' | 'edit'): void {
+  openAttendancePage(page: 'import' | 'report' | 'edit'): void {
     if (!this.isSuperAdmin && page === 'import') {
       page = 'report';
     }
     this.activeAttendancePage = page;
-
-    if (page === 'lateSummary' && !this.lateSummaryFromDisplay && !this.lateSummaryToDisplay) {
-      this.setTodayLateSummaryDateRange();
-    }
   }
 
   // ============================================================
@@ -538,90 +476,6 @@ export class AttendanceComponent implements OnInit {
   // ============================================================
   onAttendanceSheetSelected(file: File): void {
     this.readAttendanceFile(file);
-  }
-
-  // ============================================================
-  // setTodayLateSummaryDateRange
-  // ============================================================
-  setTodayLateSummaryDateRange(): void {
-    const today = new Date();
-    this.setLateSummaryDateRangeFromDates(today, today);
-  }
-
-  // ============================================================
-  // setYesterdayLateSummaryDateRange
-  // ============================================================
-  setYesterdayLateSummaryDateRange(): void {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    this.setLateSummaryDateRangeFromDates(yesterday, yesterday);
-  }
-
-  // ============================================================
-  // setCurrentMonthLateSummaryDateRange
-  // ============================================================
-  setCurrentMonthLateSummaryDateRange(): void {
-    const today = new Date();
-    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
-
-    this.setLateSummaryDateRangeFromDates(firstDay, today);
-  }
-
-  // ============================================================
-  // setLateSummaryDateRangeFromDates (private)
-  // ============================================================
-  private setLateSummaryDateRangeFromDates(from: Date, to: Date): void {
-    this.lateSummaryFrom = this.formatLateDateToApi(from);
-    this.lateSummaryTo = this.formatLateDateToApi(to);
-
-    this.lateSummaryFromDisplay = this.formatLateDateToDisplay(from);
-    this.lateSummaryToDisplay = this.formatLateDateToDisplay(to);
-  }
-
-  // ============================================================
-  // formatLateDateDisplayWhileTyping (lateSummary version)
-  // ============================================================
-  formatLateDateDisplayWhileTyping(field: 'from' | 'to'): void {
-    let value = field === 'from' ? this.lateSummaryFromDisplay : this.lateSummaryToDisplay;
-
-    value = String(value || '')
-      .replace(/\D/g, '')
-      .slice(0, 8);
-
-    if (value.length > 4) {
-      value = `${value.slice(0, 2)}/${value.slice(2, 4)}/${value.slice(4)}`;
-    } else if (value.length > 2) {
-      value = `${value.slice(0, 2)}/${value.slice(2)}`;
-    }
-
-    if (field === 'from') {
-      this.lateSummaryFromDisplay = value;
-    } else {
-      this.lateSummaryToDisplay = value;
-    }
-  }
-
-  // ============================================================
-  // formatLateDateToApi (private) [lateSummary helper]
-  // ============================================================
-  private formatLateDateToApi(date: Date): string {
-    const year = date.getFullYear();
-    const month = this.pad(date.getMonth() + 1);
-    const day = this.pad(date.getDate());
-
-    return `${year}-${month}-${day}`;
-  }
-
-  // ============================================================
-  // formatLateDateToDisplay (private) [lateSummary helper]
-  // ============================================================
-  private formatLateDateToDisplay(date: Date): string {
-    const day = this.pad(date.getDate());
-    const month = this.pad(date.getMonth() + 1);
-    const year = date.getFullYear();
-
-    return `${day}/${month}/${year}`;
   }
 
   // ============================================================
@@ -874,85 +728,6 @@ export class AttendanceComponent implements OnInit {
         this.dateRangeErrorMessage = 'فشل تصدير ملف Excel';
       } finally {
         this.isLoadingDateRange = false;
-      }
-    })();
-  }
-
-  // ============================================================
-  // exportLateSummaryToExcel  --- USES getLateSummary (paginated fetch-all)
-  // ============================================================
-  exportLateSummaryToExcel(): void {
-    (async () => {
-      if (!this.lateSummaryFrom || !this.lateSummaryTo) {
-        this.lateSummaryErrorMessage = 'من فضلك حدد نطاق تاريخ لملخص التأخير';
-        return;
-      }
-
-      this.lateSummaryErrorMessage = '';
-      this.isLoadingLateSummary = true;
-
-      const perPage = 1000;
-      let page = 1;
-      let totalPages = 1;
-      const allRows: any[] = [];
-
-      try {
-        while (page <= totalPages) {
-          const resp: any = await firstValueFrom(
-            this.attendanceService.getLateSummary(
-              this.lateSummaryFrom,
-              this.lateSummaryTo,
-              this.lateSummaryEmployeeSearch || null,
-              this.lateSummaryDepartmentId || null,
-              page,
-              perPage,
-              this.lateSummaryLocationId || null,
-            ),
-          );
-
-          const data = resp?.data || resp;
-          let items: any[] = [];
-
-          if (Array.isArray(data?.items)) {
-            items = data.items;
-            totalPages = data.totalPages || 1;
-          } else if (Array.isArray(data)) {
-            items = data;
-            totalPages = 1;
-          } else {
-            items = [];
-            totalPages = 0;
-          }
-
-          allRows.push(...items);
-          page++;
-        }
-
-        if (allRows.length === 0) {
-          this.lateSummaryErrorMessage = 'لا توجد بيانات لملخص التأخير للتصدير';
-          this.isLoadingLateSummary = false;
-          return;
-        }
-
-        const exportData = allRows.map((row: any) => ({
-          كود_الموظف: row.employeeCode || '-',
-          اسم_الموظف: row.employeeName || '-',
-          الإدارة: row.departmentName || '-',
-          'من تاريخ': row.from || '-',
-          'إلى تاريخ': row.to || '-',
-          'إجمالي دقائق التأخير': row.totalLateMinutes || 0,
-        }));
-
-        exportToExcel(
-          exportData,
-          `ملخص-التأخير-${this.lateSummaryFrom}-إلى-${this.lateSummaryTo}`,
-          'ملخص التأخير',
-        );
-      } catch (err) {
-        console.error('Failed exporting late summary', err);
-        this.lateSummaryErrorMessage = 'فشل تصدير ملف Excel';
-      } finally {
-        this.isLoadingLateSummary = false;
       }
     })();
   }
@@ -2021,142 +1796,6 @@ export class AttendanceComponent implements OnInit {
         this.isSavingAttendanceEdit = false;
       },
     });
-  }
-
-  // ============================================================
-  // onLateSummarySearchInput --- debounced trigger for loadLateSummary
-  // ============================================================
-  onLateSummarySearchInput(): void {
-    this.lateSummaryPageNumber = 1;
-  }
-
-  onLateSummaryLocationOrDepartmentChange(): void {
-    this.lateSummaryPageNumber = 1;
-  }
-
-  onLateSummaryPageChange(page: number): void {
-    this.lateSummaryPageNumber = page;
-    this.loadLateSummary();
-  }
-
-  applyLateSummaryFilter(): void {
-    this.lateSummaryPageNumber = 1;
-    this.loadLateSummary();
-  }
-
-  onLateSummaryLocationChange(locationId: number | null): void {
-    this.lateSummaryLocationId = locationId;
-    this.lateSummaryDepartmentId = null;
-    this.lateSummaryPageNumber = 1;
-
-    if (locationId !== null) {
-      this.employeesService.getDepartments(locationId).subscribe({
-        next: (response: any) => (this.departmentOptions = response?.data || []),
-        error: () => (this.departmentOptions = []),
-      });
-    } else {
-      this.departmentOptions = [];
-    }
-  }
-  // ============================================================
-  // loadLateSummary  ★★★ getLateSummary call (server-side filter + pagination)
-  // ============================================================
-  loadLateSummary(): void {
-    (async () => {
-      const fromApiDate = this.displayDateToApi(this.lateSummaryFromDisplay);
-      const toApiDate = this.displayDateToApi(this.lateSummaryToDisplay);
-
-      if (!fromApiDate || !toApiDate) {
-        this.lateSummaryErrorMessage = 'من فضلك اكتب التاريخ بطريقة صحيحة مثل: 31/03/2026';
-        return;
-      }
-
-      this.isLoadingLateSummary = true;
-      this.lateSummaryErrorMessage = '';
-      this.lateSummarySuccessMessage = '';
-
-      this.lateSummaryFrom = fromApiDate;
-      this.lateSummaryTo = toApiDate;
-      this.lateSummaryFromDisplay = this.apiDateToDisplay(fromApiDate);
-      this.lateSummaryToDisplay = this.apiDateToDisplay(toApiDate);
-
-      try {
-        const response = await firstValueFrom(
-          this.attendanceService.getLateSummary(
-            this.lateSummaryFrom,
-            this.lateSummaryTo,
-            this.lateSummaryEmployeeSearch?.trim() || null,
-            this.lateSummaryDepartmentId,
-            this.lateSummaryPageNumber,
-            this.lateSummaryPageSize,
-            this.lateSummaryLocationId,
-          ),
-        );
-
-        const data = response?.data ?? response;
-
-        if (Array.isArray(data?.items)) {
-          this.lateSummaryRows = data.items;
-          this.lateSummaryPageNumber = data.pageNumber || this.lateSummaryPageNumber;
-          this.lateSummaryPageSize = data.pageSize || this.lateSummaryPageSize;
-          this.lateSummaryTotalCount = data.totalCount || 0;
-          this.lateSummaryTotalPages = data.totalPages || 0;
-        } else if (Array.isArray(data)) {
-          this.lateSummaryRows = data;
-          this.lateSummaryPageNumber = 1;
-          this.lateSummaryPageSize = this.lateSummaryPageSize;
-          this.lateSummaryTotalCount = data.length;
-          this.lateSummaryTotalPages = 1;
-        } else {
-          this.lateSummaryRows = [];
-          this.lateSummaryTotalCount = 0;
-          this.lateSummaryTotalPages = 0;
-        }
-
-        this.isLoadingLateSummary = false;
-        this.lateSummaryData = this.lateSummaryRows;
-        this.lateSummarySuccessMessage = 'تم عرض ملخص التأخير بنجاح';
-      } catch (err: any) {
-        this.isLoadingLateSummary = false;
-
-        this.lateSummaryErrorMessage = this.translateApiMessage(
-          err?.error?.message || err?.message || 'حدث خطأ أثناء جلب ملخص التأخير',
-          'حدث خطأ أثناء جلب ملخص التأخير',
-        );
-
-        this.lateSummaryData = null;
-        this.lateSummaryRows = [];
-      }
-    })();
-  }
-
-  // ============================================================
-  // clearLateSummary
-  // ============================================================
-  clearLateSummary(): void {
-    this.lateSummaryFrom = '';
-    this.lateSummaryTo = '';
-    this.lateSummaryFromDisplay = '';
-    this.lateSummaryToDisplay = '';
-
-    this.lateSummaryLocationId = null;
-    this.lateSummaryEmployeeId = null;
-    this.initializeDepartments();
-    this.lateSummaryEmployeeSearch = '';
-
-    this.lateSummarySelectedEmployee = null;
-    this.lateSummaryDepartmentId = this.isDepartmentManager
-      ? this.authService.getUserDepartmentId()
-      : null;
-    this.lateSummaryPageNumber = 1;
-    this.lateSummaryPageSize = 10;
-    this.lateSummaryTotalCount = 0;
-    this.lateSummaryTotalPages = 0;
-
-    this.lateSummaryData = null;
-    this.lateSummaryRows = [];
-    this.lateSummaryErrorMessage = '';
-    this.lateSummarySuccessMessage = '';
   }
 
   // ============================================================

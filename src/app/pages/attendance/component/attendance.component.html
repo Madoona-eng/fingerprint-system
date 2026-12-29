@@ -1,8 +1,8 @@
 <div class="attendance-page" dir="rtl">
   <!-- ==========================================
-       أزرار التابات (رفع Excel / عرض السجلات / ملخص التأخير)
+       أزرار التابات (رفع Excel / عرض السجلات)
   ========================================== -->
-  <section class="attendance-page-tabs">
+  <section class="attendance-page-tabs" *ngIf="isSuperAdmin">
     <button
       *ngIf="isSuperAdmin"
       type="button"
@@ -20,15 +20,6 @@
       (click)="openAttendancePage('report')"
     >
       📊 عرض السجلات
-    </button>
-
-    <button
-      type="button"
-      class="tab-late-summary"
-      [class.active]="activeAttendancePage === 'lateSummary'"
-      (click)="openAttendancePage('lateSummary')"
-    >
-      ⏱️ ملخص التأخير
     </button>
   </section>
 
@@ -102,46 +93,6 @@
         (dateRangeStatusChange)="dateRangeStatus = $event"
         (dateRangeRouteChange)="dateRangeRoute = $event"
       ></app-attendance-report>
-    </section>
-
-    <section *ngSwitchCase="'lateSummary'" class="attendance-sub-page">
-      <app-attendance-late-summary
-        [lateSummaryFrom]="lateSummaryFrom"
-        [lateSummaryTo]="lateSummaryTo"
-        [lateSummaryFromDisplay]="lateSummaryFromDisplay"
-        [lateSummaryToDisplay]="lateSummaryToDisplay"
-        [lateSummaryEmployeeSearch]="lateSummaryEmployeeSearch"
-        [lateSummaryLocationId]="lateSummaryLocationId"
-        [lateSummaryDepartmentId]="lateSummaryDepartmentId"
-        [lateSummaryRows]="lateSummaryRows"
-        [lateSummaryData]="lateSummaryData"
-        [lateSummaryPageNumber]="lateSummaryPageNumber"
-        [lateSummaryTotalPages]="lateSummaryTotalPages"
-        [lateSummaryErrorMessage]="lateSummaryErrorMessage"
-        [lateSummarySuccessMessage]="lateSummarySuccessMessage"
-        [isLoadingLateSummary]="isLoadingLateSummary"
-        [isSuperAdmin]="isSuperAdmin"
-        [isDepartmentManager]="isDepartmentManager"
-        [locations]="locations"
-        [departmentOptions]="departmentOptions"
-        (lateSummaryFromDisplayChange)="onLateSummaryDateInputChange($event, 'from')"
-        (lateSummaryToDisplayChange)="onLateSummaryDateInputChange($event, 'to')"
-        (lateSummaryEmployeeSearchChange)="lateSummaryEmployeeSearch = $event"
-        (lateSummarySearchInput)="onLateSummarySearchInput()"
-        (lateSummaryLocationIdChange)="
-          lateSummaryLocationId = $event; onLateSummaryLocationOrDepartmentChange()
-        "
-        (lateSummaryDepartmentIdChange)="
-          lateSummaryDepartmentId = $event; onLateSummaryLocationOrDepartmentChange()
-        "
-        (loadLateSummary)="applyLateSummaryFilter()"
-        (clearLateSummary)="clearLateSummary()"
-        (exportLateSummaryToExcel)="exportLateSummaryToExcel()"
-        (onLocationChange)="onLateSummaryLocationChange($event)"
-        (openNativeDatePicker)="openNativeDatePicker($event)"
-        (nativeDatePicked)="onLateSummaryNativeDatePicked($event.event, $event.field)"
-        (pageChange)="onLateSummaryPageChange($event)"
-      ></app-attendance-late-summary>
     </section>
 
     <section *ngSwitchCase="'edit'" class="attendance-sub-page">

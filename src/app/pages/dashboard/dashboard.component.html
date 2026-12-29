@@ -38,6 +38,16 @@
         <b>الحضور والانصراف</b>
       </a>
 
+      <a
+        routerLink="/dashboard/late-summary"
+        routerLinkActive="active"
+        [matTooltip]="isSidebarCollapsed ? 'ملخص التأخير' : ''"
+        matTooltipPosition="left"
+      >
+        <span>🕒</span>
+        <b>ملخص التأخير</b>
+      </a>
+
       @if (userRole.toLowerCase() === 'superadmin') {
         <a
           routerLink="/dashboard/fingerprint-sheet"
@@ -83,7 +93,7 @@
           <b>الموظفون المحذوفون</b>
         </a>
       }
-      </nav>
+    </nav>
 
     @if (!isSidebarCollapsed) {
       <button mat-fab extended color="warn" class="logout-btn" type="button" (click)="logout()">
@@ -103,7 +113,6 @@
         <mat-icon>logout</mat-icon>
       </button>
     }
-
   </aside>
 
   <section class="main-area" [class.collapsed]="isSidebarCollapsed">

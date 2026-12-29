@@ -1,0 +1,194 @@
+<div class="late-summary-page" dir="rtl">
+  <section class="page-card">
+    <div class="page-header">
+      <h1>ملخص التأخير</h1>
+    </div>
+
+    <div class="filter-box">
+      <div class="filter-field date-field">
+        <label>من تاريخ</label>
+        <div class="date-input-wrap">
+          <input
+            class="date-text-input"
+            type="text"
+            inputmode="numeric"
+            maxlength="10"
+            placeholder="31/03/2026"
+            [ngModel]="fromDateDisplay"
+            [ngModelOptions]="{ standalone: true }"
+            (input)="onDateInputChange($any($event.target).value, 'from')"
+          />
+          <button
+            type="button"
+            class="calendar-btn"
+            (click)="openNativeDatePicker(lateFromDatePicker)"
+          >
+            📅
+          </button>
+          <input
+            #lateFromDatePicker
+            class="native-date-picker"
+            type="date"
+            [value]="fromDate"
+            (change)="onNativeDatePicked($event, 'from')"
+          />
+        </div>
+      </div>
+
+      <div class="filter-field date-field">
+        <label>إلى تاريخ</label>
+        <div class="date-input-wrap">
+          <input
+            class="date-text-input"
+            type="text"
+            inputmode="numeric"
+            maxlength="10"
+            placeholder="31/03/2026"
+            [ngModel]="toDateDisplay"
+            [ngModelOptions]="{ standalone: true }"
+            (input)="onDateInputChange($any($event.target).value, 'to')"
+          />
+          <button
+            type="button"
+            class="calendar-btn"
+            (click)="openNativeDatePicker(lateToDatePicker)"
+          >
+            📅
+          </button>
+          <input
+            #lateToDatePicker
+            class="native-date-picker"
+            type="date"
+            [value]="toDate"
+            (change)="onNativeDatePicked($event, 'to')"
+          />
+        </div>
+      </div>
+
+      <div class="filter-field">
+        <label>اسم الموظف</label>
+        <input
+          type="text"
+          placeholder="مثال: أحمد"
+          [(ngModel)]="employeeSearch"
+          [ngModelOptions]="{ standalone: true }"
+          (keyup.enter)="applyFilter()"
+        />
+      </div>
+
+      <div class="filter-field" *ngIf="isSuperAdmin">
+        <label>المكان</label>
+        <select
+          [ngModel]="selectedLocationId"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="onLocationChange($event)"
+        >
+          <option [ngValue]="null">كل المواقع</option>
+          <option *ngFor="let loc of locations" [ngValue]="loc.id">{{ loc.name }}</option>
+        </select>
+      </div>
+
+      <div class="filter-field" *ngIf="!isDepartmentManager">
+        <label>الإدارة</label>
+        <select
+          [(ngModel)]="departmentId"
+          [ngModelOptions]="{ standalone: true }"
+          [disabled]="isSuperAdmin && selectedLocationId === null"
+        >
+          <option [ngValue]="null">
+            {{
+              isSuperAdmin && selectedLocationId === null
+                ? 'اختر الموقع أولاً لعرض الأقسام'
+                : 'كل الأقسام'
+            }}
+          </option>
+          <option *ngFor="let dep of departmentOptions" [ngValue]="dep.id">{{ dep.name }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-btns">
+      <button
+        mat-flat-button
+        type="button"
+        class="btn-apply"
+        [disabled]="isLoading"
+        (click)="applyFilter()"
+      >
+        <mat-icon>filter_alt</mat-icon>
+        {{ isLoading ? 'جاري التحميل...' : 'تطبيق الفلترة' }}
+      </button>
+
+      <button mat-stroked-button type="button" class="btn-clear" (click)="clearFilter()">
+        <mat-icon>filter_alt_off</mat-icon>
+        مسح الفلترة
+      </button>
+
+      <button
+        mat-flat-button
+        type="button"
+        class="btn-export"
+        [disabled]="isLoading"
+        (click)="exportToExcelFile()"
+      >
+        <mat-icon>table_view</mat-icon>
+        تصدير إكسيل
+      </button>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+  </section>
+
+  <section *ngIf="hasSearched && rows.length > 0" class="results-card">
+    <div class="table-header">
+      <h3>نتيجة ملخص التأخير</h3>
+      <span class="count-badge">{{ totalCount }} موظف</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>كود الموظف</th>
+            <th>اسم الموظف</th>
+            <th>الإدارة</th>
+            <th>من تاريخ</th>
+            <th>إلى تاريخ</th>
+            <th>إجمالي دقائق التأخير</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows">
+            <td>{{ row.employeeCode || '-' }}</td>
+            <td class="name-cell">{{ row.employeeName || '-' }}</td>
+            <td>{{ row.departmentName || '-' }}</td>
+            <td>{{ row.from || '-' }}</td>
+            <td>{{ row.to || '-' }}</td>
+            <td>
+              <span class="late-minutes-badge" [class.exceeds-threshold]="row.exceedsThreshold">
+                {{ row.totalLateMinutes || 0 }} دقيقة
+                <span
+                  *ngIf="row.exceedsThreshold"
+                  class="threshold-icon"
+                  title="تجاوز الحد 300 دقيقة"
+                  >⚠️</span
+                >
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination
+      *ngIf="totalPages > 1"
+      [pageNumber]="pageNumber"
+      [totalPages]="totalPages"
+      (pageChange)="onPageChange($event)"
+    ></app-pagination>
+  </section>
+
+  <section *ngIf="hasSearched && rows.length === 0 && !isLoading" class="results-card">
+    <div class="empty-state">لا توجد نتائج مطابقة لملخص التأخير في الفترة المحددة</div>
+  </section>
+</div>

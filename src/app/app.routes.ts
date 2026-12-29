@@ -53,6 +53,13 @@ export const routes: Routes = [
         component: AttendanceComponent
       },
       {
+        path: 'late-summary',
+        loadComponent: () =>
+          import('./pages/attendance/component/late-summary/late-summary.component').then(
+            (m) => m.LateSummaryComponent
+          )
+      },
+      {
         path: 'reports',
         loadComponent: () =>
           import('./pages/reports/component/reports.component').then(
