@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { ENV } from '../../shared/env';
 
@@ -7,6 +7,15 @@ import { ENV } from '../../shared/env';
 export interface LoginDto {
   userName: string;
   password: string;
+}
+
+export interface RegisterDto {
+  userName: string;
+  password: string;
+  confirmPassword: string;
+  role: 'SuperAdmin' | 'LocationAdmin' | 'DepartmentManager';
+  locationId: number | null;
+  departmentId: number | null;
 }
 
 export interface LoginResponseData {
@@ -31,6 +40,7 @@ export interface ApiResponse<T> {
 export class AuthService {
   // الرابط الخاص بالـ API الموضح في الصور السابقة
   private apiUrl = `${ENV.apiBaseUrl}/Account/login`;
+  private registerUrl = `${ENV.apiBaseUrl}/Account/register`;
 
   constructor(private http: HttpClient) { }
 
@@ -44,6 +54,16 @@ export class AuthService {
         }
       })
     );
+  }
+
+  register(payload: RegisterDto): Observable<ApiResponse<boolean>> {
+    const token = this.getToken();
+    let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    if (token) {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    return this.http.post<ApiResponse<boolean>>(this.registerUrl, payload, { headers });
   }
 
   private getToken(): string | null {
