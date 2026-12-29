@@ -1574,6 +1574,10 @@ export class AttendanceComponent implements OnInit {
   // openAttendanceEdit
   // ============================================================
   openAttendanceEdit(row: any): void {
+    if (this.isDepartmentManager) {
+      return;
+    }
+
     const attendanceId = row.id || row.attendanceId;
 
     if (!attendanceId) {

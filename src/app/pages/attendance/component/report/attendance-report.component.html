@@ -200,7 +200,7 @@
           <th>العمل (س)</th>
           <th>ملاحظات</th>
           <th>المراجعة</th>
-          <th>إجراء</th>
+          <th *ngIf="!isDepartmentManager">إجراء</th>
         </tr>
       </thead>
       <tbody>
@@ -273,7 +273,7 @@
               >-</span
             >
           </td>
-          <td>
+          <td *ngIf="!isDepartmentManager">
             <div class="row-actions">
               <button
                 mat-icon-button
