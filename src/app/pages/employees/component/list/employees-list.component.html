@@ -33,19 +33,17 @@
       <option *ngFor="let loc of locationOptions" [ngValue]="loc.id">{{ loc.name }}</option>
     </select>
 
-    <select
+    <app-searchable-select
       *ngIf="shouldShowDepartmentSelector"
-      class="filter-select"
+      variant="inline"
       [ngModel]="departmentId"
       (ngModelChange)="onDepartmentChange($event)"
       [ngModelOptions]="{ standalone: true }"
+      [options]="departmentOptions"
       [disabled]="shouldDisableDepartments"
-    >
-      <option [ngValue]="null">
-        {{ shouldDisableDepartments ? 'اختر الموقع أولاً' : 'كل الأقسام' }}
-      </option>
-      <option *ngFor="let dep of departmentOptions" [ngValue]="dep.id">{{ dep.name }}</option>
-    </select>
+      [emptyOptionLabel]="shouldDisableDepartments ? 'اختر الموقع أولاً' : 'كل الأقسام'"
+      searchPlaceholder="ابحث باسم الإدارة..."
+    ></app-searchable-select>
 
     <button mat-flat-button type="button" class="btn-apply" (click)="applyFilter.emit()">
       <mat-icon>filter_alt</mat-icon>

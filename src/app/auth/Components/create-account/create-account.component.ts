@@ -13,6 +13,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { DepartmentItem, LocationItem } from '../../../pages/departments/model/models';
 import { DepartmentsService } from '../../../pages/departments/service/departments.service';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { getUserRoleLabel, USER_ROLE_OPTIONS, UserRole } from '../../../shared/utils/role.util';
 import { RegisterDto } from '../../models/auth.models';
 import { AuthService } from '../../Services/auth.service';
@@ -53,7 +54,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 @Component({
   selector: 'app-create-account',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatIconModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatIconModule, RouterLink, SearchableSelectComponent],
   templateUrl: './create-account.component.html',
   styleUrls: ['./create-account.component.css'],
 })

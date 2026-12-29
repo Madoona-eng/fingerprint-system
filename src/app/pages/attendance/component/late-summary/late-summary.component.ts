@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../../auth/Services/auth.service';
 import { PaginationComponent } from '../../../../shared/pagination/pagination.component';
+import { SearchableSelectComponent } from '../../../../shared/components/searchable-select/searchable-select.component';
 import { displayDateToApi } from '../../../../shared/utils/date-format.util';
 import { exportToExcel } from '../../../../shared/utils/excel.util';
 import { EmployeesService } from '../../../employees/service/employees.service';
@@ -15,7 +16,7 @@ import { AttendanceService } from '../../service/attendance.service';
 @Component({
   selector: 'app-late-summary',
   standalone: true,
-  imports: [CommonModule, FormsModule, PaginationComponent, MatIconModule, MatButtonModule],
+  imports: [CommonModule, FormsModule, PaginationComponent, MatIconModule, MatButtonModule, SearchableSelectComponent],
   templateUrl: './late-summary.component.html',
   styleUrls: ['./late-summary.component.css'],
 })

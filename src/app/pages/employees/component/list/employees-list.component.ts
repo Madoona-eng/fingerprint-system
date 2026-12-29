@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { SearchableSelectComponent } from '../../../../shared/components/searchable-select/searchable-select.component';
 import { PaginationComponent } from '../../../../shared/pagination/pagination.component';
 import { formatGraceDeadline } from '../../../../shared/utils/time-format.util';
 import { Employee } from '../../model/models';
@@ -18,6 +19,7 @@ import { Employee } from '../../model/models';
     MatSlideToggleModule,
     MatButtonModule,
     PaginationComponent,
+    SearchableSelectComponent,
   ],
   templateUrl: './employees-list.component.html',
   styleUrls: ['./employees-list.component.css'],

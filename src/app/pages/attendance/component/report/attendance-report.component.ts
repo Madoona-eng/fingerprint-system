@@ -10,11 +10,12 @@ import { formatGraceDeadline } from '../../../../shared/utils/time-format.util';
 import { AttendanceNoteEntry, DailyAttendanceRowDto } from '../../model/models';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { SearchableSelectComponent } from '../../../../shared/components/searchable-select/searchable-select.component';
 
 @Component({
   selector: 'app-attendance-report',
   standalone: true,
-  imports: [CommonModule, FormsModule, PaginationComponent, MatIconModule, MatButtonModule],
+  imports: [CommonModule, FormsModule, PaginationComponent, MatIconModule, MatButtonModule, SearchableSelectComponent],
   templateUrl: './attendance-report.component.html',
   styleUrls: ['./attendance-report.component.css'],
 })

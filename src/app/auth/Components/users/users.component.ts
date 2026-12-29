@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
 import { DepartmentItem, LocationItem } from '../../../pages/departments/model/models';
 import { DepartmentsService } from '../../../pages/departments/service/departments.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { exportToExcel } from '../../../shared/utils/excel.util';
 import { getUserRoleLabel, USER_ROLE_OPTIONS } from '../../../shared/utils/role.util';
 import { AccountUserItem } from '../../models/auth.models';
@@ -25,6 +26,7 @@ import { AuthService } from '../../Services/auth.service';
     MatIconModule,
     MatTooltipModule,
     RouterLink,
+    SearchableSelectComponent,
   ],
   templateUrl: './users.component.html',
   styleUrls: ['./users.component.css'],

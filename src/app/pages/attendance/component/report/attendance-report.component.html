@@ -94,21 +94,19 @@
 
     <div class="filter-field" *ngIf="!isDepartmentManager">
       <label>الإدارة</label>
-      <select
+      <app-searchable-select
         [ngModel]="dateRangeDepartmentId"
         [ngModelOptions]="{ standalone: true }"
         (ngModelChange)="dateRangeDepartmentIdChange.emit($event)"
+        [options]="departmentOptions"
         [disabled]="isSuperAdmin && selectedLocationId === null"
-      >
-        <option [ngValue]="null">
-          {{
-            isSuperAdmin && selectedLocationId === null
-              ? 'اختر الموقع أولاً لعرض الأقسام'
-              : 'كل الأقسام'
-          }}
-        </option>
-        <option *ngFor="let dep of departmentOptions" [ngValue]="dep.id">{{ dep.name }}</option>
-      </select>
+        [emptyOptionLabel]="
+          isSuperAdmin && selectedLocationId === null
+            ? 'اختر الموقع أولاً لعرض الأقسام'
+            : 'كل الأقسام'
+        "
+        searchPlaceholder="ابحث باسم الإدارة..."
+      ></app-searchable-select>
     </div>
 
     <div class="filter-field">

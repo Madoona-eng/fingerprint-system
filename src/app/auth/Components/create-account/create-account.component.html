@@ -120,24 +120,23 @@
           @if (needsDepartment) {
           <div class="form-field">
             <label for="departmentId">الإدارة <span class="required">*</span></label>
-            <select id="departmentId" formControlName="departmentId"
-              [attr.disabled]="!accountForm.get('locationId')?.value || isLoadingDepartments ? true : null"
-              [class.invalid]="isFieldInvalid('departmentId')">
-              <option [ngValue]="null">
-                @if (!accountForm.get('locationId')?.value) {
-                اختر الموقع أولاً
-                } @else if (isLoadingDepartments) {
-                جاري تحميل الإدارات...
-                } @else if (departments.length === 0) {
-                لا توجد إدارات في هذا الموقع
-                } @else {
-                -- اختر الإدارة --
-                }
-              </option>
-              @for (dep of departments; track dep.id) {
-              <option [ngValue]="dep.id">{{ dep.name }}</option>
-              }
-            </select>
+            <app-searchable-select
+              formControlName="departmentId"
+              variant="form"
+              [options]="departments"
+              [disabled]="!accountForm.get('locationId')?.value || isLoadingDepartments"
+              [invalid]="isFieldInvalid('departmentId')"
+              [emptyOptionLabel]="
+                !accountForm.get('locationId')?.value
+                  ? 'اختر الموقع أولاً'
+                  : isLoadingDepartments
+                    ? 'جاري تحميل الإدارات...'
+                    : departments.length === 0
+                      ? 'لا توجد إدارات في هذا الموقع'
+                      : '-- اختر الإدارة --'
+              "
+              searchPlaceholder="ابحث باسم الإدارة..."
+            ></app-searchable-select>
             @if (isFieldInvalid('departmentId')) {
             <div class="field-error">
               <span>يرجى اختيار الإدارة.</span>

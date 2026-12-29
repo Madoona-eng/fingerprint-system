@@ -1,0 +1,64 @@
+<div
+  class="searchable-select"
+  [class.variant-form]="variant === 'form'"
+  [class.variant-inline]="variant === 'inline'"
+  [class.open]="isOpen"
+  [class.disabled]="isDisabled"
+  [class.invalid]="invalid"
+  dir="rtl"
+>
+  <button
+    type="button"
+    class="select-trigger"
+    [disabled]="isDisabled"
+    (click)="toggleOpen()"
+    [attr.aria-expanded]="isOpen"
+  >
+    <span class="trigger-text" [class.placeholder]="value === null || value === undefined || value === ''">
+      {{ selectedLabel }}
+    </span>
+    <mat-icon class="trigger-arrow">{{ isOpen ? 'expand_less' : 'expand_more' }}</mat-icon>
+  </button>
+
+  @if (isOpen) {
+    <div class="dropdown-panel" (click)="$event.stopPropagation()">
+      <div class="search-box">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input
+          #searchInput
+          type="text"
+          [(ngModel)]="searchTerm"
+          [ngModelOptions]="{ standalone: true }"
+          [placeholder]="searchPlaceholder"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="options-list">
+        @if (emptyOptionLabel && !searchTerm.trim()) {
+          <button
+            type="button"
+            class="option-item"
+            [class.selected]="value === null || value === undefined || value === ''"
+            (click)="selectOption(null)"
+          >
+            {{ emptyOptionLabel }}
+          </button>
+        }
+
+        @for (opt of filteredOptions; track opt.id) {
+          <button
+            type="button"
+            class="option-item"
+            [class.selected]="value === opt.id"
+            (click)="selectOption(opt.id)"
+          >
+            {{ opt.name }}
+          </button>
+        } @empty {
+          <div class="empty-results">لا توجد نتائج مطابقة</div>
+        }
+      </div>
+    </div>
+  }
+</div>

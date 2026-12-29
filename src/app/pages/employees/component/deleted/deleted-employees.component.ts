@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
+import { SearchableSelectComponent } from '../../../../shared/components/searchable-select/searchable-select.component';
 import { PaginationComponent } from '../../../../shared/pagination/pagination.component';
 import { exportToExcel } from '../../../../shared/utils/excel.util';
 import { formatGraceDeadline } from '../../../../shared/utils/time-format.util';
@@ -13,7 +14,7 @@ import { EmployeesService } from '../../service/employees.service';
 @Component({
   selector: 'app-deleted-employees',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, PaginationComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, PaginationComponent, SearchableSelectComponent],
   templateUrl: './deleted-employees.component.html',
   styleUrls: ['./deleted-employees.component.css'],
 })

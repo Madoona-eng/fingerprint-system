@@ -39,24 +39,20 @@
 
       <div class="filter-field">
         <label for="departmentFilter">الإدارة</label>
-        <select
-          id="departmentFilter"
+        <app-searchable-select
           [(ngModel)]="selectedDepartmentId"
+          [ngModelOptions]="{ standalone: true }"
+          [options]="departments"
           [disabled]="!selectedLocationId || isLoadingDepartments"
-        >
-          <option [ngValue]="null">
-            @if (!selectedLocationId) {
-              اختر الموقع أولاً
-            } @else if (isLoadingDepartments) {
-              جاري تحميل الإدارات...
-            } @else {
-              جميع الإدارات
-            }
-          </option>
-          @for (dep of departments; track dep.id) {
-            <option [ngValue]="dep.id">{{ dep.name }}</option>
-          }
-        </select>
+          [emptyOptionLabel]="
+            !selectedLocationId
+              ? 'اختر الموقع أولاً'
+              : isLoadingDepartments
+                ? 'جاري تحميل الإدارات...'
+                : 'جميع الإدارات'
+          "
+          searchPlaceholder="ابحث باسم الإدارة..."
+        ></app-searchable-select>
       </div>
 
       <div class="filter-field">
