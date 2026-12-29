@@ -29,6 +29,7 @@ export class AttendanceLateSummaryComponent {
   @Input() lateSummarySuccessMessage = '';
   @Input() isLoadingLateSummary = false;
   @Input() isSuperAdmin = false;
+  @Input() isDepartmentManager = false;
   @Input() locations: { id: number; name: string }[] = [];
   @Input() departmentOptions: { id: number; name: string }[] = [];
 

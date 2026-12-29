@@ -14,6 +14,8 @@ export interface LoginResponseData {
   role: string;
   token: string;
   accessTokenExpiresAt: string;
+  locationId?: number | null;
+  departmentId?: number | null;
 }
 
 export interface ApiResponse<T> {
@@ -36,62 +38,50 @@ export class AuthService {
   login(credentials: LoginDto): Observable<ApiResponse<LoginResponseData>> {
     return this.http.post<ApiResponse<LoginResponseData>>(this.apiUrl, credentials).pipe(
       tap(response => {
-        // إذا كان الطلب ناجحاً، نقوم بتخزين البيانات الأساسية في الـ localStorage
         if (response.isSuccess && response.data) {
-          const role = response.data.role;
           localStorage.setItem('token', response.data.token);
-          localStorage.setItem('userName', response.data.userName);
-          localStorage.setItem('role', role);
-          localStorage.setItem('userRole', role);
           localStorage.setItem('expiresAt', response.data.accessTokenExpiresAt);
         }
       })
     );
   }
 
-  // ميثود للتحقق من أن المستخدم مسجل دخول حالياً
-  isLoggedIn(): boolean {
-    return !!localStorage.getItem('token');
+  private getToken(): string | null {
+    return localStorage.getItem('token');
   }
 
-  // ميثود لجلب صلاحية المستخدم الحالية (مثل SuperAdmin)
+  // ميثود للتحقق من أن المستخدم مسجل دخول حالياً
+  isLoggedIn(): boolean {
+    return !!this.getToken();
+  }
+
+  // ميثود لجلب صلاحية المستخدم الحالية من التوكن مباشرة
   getUserRole(): string | null {
-    const storedRole = localStorage.getItem('role') || localStorage.getItem('userRole');
-
-    if (storedRole) {
-      return storedRole.trim();
-    }
-
-    const token = localStorage.getItem('token');
-    const role = this.extractRoleFromToken(token);
-
-    if (role) {
-      localStorage.setItem('role', role);
-    }
-
-    return role;
+    return this.extractRoleFromToken(this.getToken());
   }
 
   getUserLocationId(): number | null {
-    const storedLocationId = Number(localStorage.getItem('locationId'));
+    return this.extractNumericClaimFromToken(this.getToken(), ['LocationId', 'locationId']);
+  }
 
-    if (Number.isFinite(storedLocationId) && storedLocationId > 0) {
-      return storedLocationId;
-    }
+  getUserDepartmentId(): number | null {
+    return this.extractNumericClaimFromToken(this.getToken(), ['DepartmentId', 'departmentId']);
+  }
 
-    const token = localStorage.getItem('token');
-    const locationId = this.extractLocationIdFromToken(token);
+  isSuperAdmin(): boolean {
+    return (this.getUserRole() || '').toLowerCase() === 'superadmin';
+  }
 
-    if (locationId !== null) {
-      localStorage.setItem('locationId', String(locationId));
-    }
+  isLocationAdmin(): boolean {
+    return (this.getUserRole() || '').toLowerCase() === 'locationadmin';
+  }
 
-    return locationId;
+  isDepartmentManager(): boolean {
+    return (this.getUserRole() || '').toLowerCase() === 'departmentmanager';
   }
 
   getUserName(): string | null {
-    const storedUserName = localStorage.getItem('userName');
-    return storedUserName ? storedUserName.trim() : null;
+    return this.extractUserNameFromToken(this.getToken());
   }
 
   private extractRoleFromToken(token: string | null): string | null {
@@ -117,16 +107,37 @@ export class AuthService {
     return null;
   }
 
-  private extractLocationIdFromToken(token: string | null): number | null {
+  private extractUserNameFromToken(token: string | null): string | null {
     const decodedPayload = this.decodeTokenPayload(token);
 
     if (!decodedPayload) {
       return null;
     }
 
-    const locationId = Number(decodedPayload?.LocationId ?? decodedPayload?.locationId);
+    const nameClaimKey = 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name';
+    const userName =
+      decodedPayload?.[nameClaimKey] ??
+      decodedPayload?.unique_name ??
+      decodedPayload?.name;
 
-    return Number.isFinite(locationId) && locationId > 0 ? locationId : null;
+    return typeof userName === 'string' && userName.trim() ? userName.trim() : null;
+  }
+
+  private extractNumericClaimFromToken(token: string | null, keys: string[]): number | null {
+    const decodedPayload = this.decodeTokenPayload(token);
+
+    if (!decodedPayload) {
+      return null;
+    }
+
+    for (const key of keys) {
+      const value = Number(decodedPayload?.[key]);
+      if (Number.isFinite(value) && value > 0) {
+        return value;
+      }
+    }
+
+    return null;
   }
 
   private decodeTokenPayload(token: string | null): any | null {

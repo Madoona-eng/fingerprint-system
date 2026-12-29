@@ -111,6 +111,8 @@ export class AttendanceComponent implements OnInit {
   lateSummarySuccessMessage = '';
 
   isSuperAdmin = false;
+  isDepartmentManager = false;
+  canMarkReviewed = false;
   locations: { id: number; name: string }[] = [];
   selectedLocationId: number | null = null;
   lateSummaryLocationId: number | null = null;
@@ -159,8 +161,9 @@ export class AttendanceComponent implements OnInit {
   // checkUserRole
   // ============================================================
   checkUserRole(): void {
-    const role = this.authService.getUserRole();
-    this.isSuperAdmin = (role || '').trim().toLowerCase() === 'superadmin';
+    this.isSuperAdmin = this.authService.isSuperAdmin();
+    this.isDepartmentManager = this.authService.isDepartmentManager();
+    this.canMarkReviewed = this.isSuperAdmin || this.authService.isLocationAdmin();
 
     if (this.isSuperAdmin) {
       this.loadLocations();
@@ -208,6 +211,14 @@ export class AttendanceComponent implements OnInit {
   // ============================================================
   initializeDepartments(): void {
     if (this.isSuperAdmin) {
+      this.departmentOptions = [];
+      return;
+    }
+
+    if (this.isDepartmentManager) {
+      const userDepartmentId = this.authService.getUserDepartmentId();
+      this.dateRangeDepartmentId = userDepartmentId;
+      this.lateSummaryDepartmentId = userDepartmentId;
       this.departmentOptions = [];
       return;
     }
@@ -1825,7 +1836,9 @@ export class AttendanceComponent implements OnInit {
     this.dateRangeFrom = '';
     this.dateRangeTo = '';
     this.selectedLocationId = null;
-    this.dateRangeDepartmentId = null;
+    this.dateRangeDepartmentId = this.isDepartmentManager
+      ? this.authService.getUserDepartmentId()
+      : null;
     this.initializeDepartments();
     this.dateRangeStatus = '';
     this.dateRangeNeedsReview = null;
@@ -2132,7 +2145,9 @@ export class AttendanceComponent implements OnInit {
     this.lateSummaryEmployeeSearch = '';
 
     this.lateSummarySelectedEmployee = null;
-    this.lateSummaryDepartmentId = null;
+    this.lateSummaryDepartmentId = this.isDepartmentManager
+      ? this.authService.getUserDepartmentId()
+      : null;
     this.lateSummaryPageNumber = 1;
     this.lateSummaryPageSize = 10;
     this.lateSummaryTotalCount = 0;

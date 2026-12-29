@@ -73,6 +73,8 @@ export class AttendanceReportComponent {
   @Input() notesModalRow: DailyAttendanceRowDto | null = null;
   @Input() reviewingAttendanceId: number | null = null;
   @Input() isSuperAdmin = false;
+  @Input() isDepartmentManager = false;
+  @Input() canMarkReviewed = false;
   @Input() locations: { id: number; name: string }[] = [];
   @Input() departmentOptions: { id: number; name: string }[] = [];
 

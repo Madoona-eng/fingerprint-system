@@ -50,15 +50,17 @@
         </a>
       }
 
-      <a
-        routerLink="/dashboard/departments"
-        routerLinkActive="active"
-        [matTooltip]="isSidebarCollapsed ? 'الإدارات' : ''"
-        matTooltipPosition="left"
-      >
-        <span>🏢</span>
-        <b>الإدارات</b>
-      </a>
+      @if (userRole.toLowerCase() !== 'departmentmanager') {
+        <a
+          routerLink="/dashboard/departments"
+          routerLinkActive="active"
+          [matTooltip]="isSidebarCollapsed ? 'الإدارات' : ''"
+          matTooltipPosition="left"
+        >
+          <span>🏢</span>
+          <b>الإدارات</b>
+        </a>
+      }
 
       <a
         routerLink="/dashboard/reports"

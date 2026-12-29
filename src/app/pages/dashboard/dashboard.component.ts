@@ -20,28 +20,22 @@ import { AuthService } from '../../auth/Services/auth.service';
   styleUrls: ['./dashboard.component.css'],
 })
 export class DashboardComponent implements OnInit {
-  userName = localStorage.getItem('userName') || 'مستخدمة النظام';
+  userName = 'مستخدم النظام';
   isSidebarCollapsed = false;
   showFingerprintSheet = false;
 
   constructor(
     private router: Router,
     private authService: AuthService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
-    this.userName =
-      this.authService.getUserName() || localStorage.getItem('userName') || 'مستخدمة النظام';
+    this.userName = this.authService.getUserName() || 'مستخدم النظام';
     this.refreshRoleState();
   }
 
   get userRole(): string {
-    const role =
-      localStorage.getItem('role') ||
-      localStorage.getItem('userRole') ||
-      this.authService.getUserRole() ||
-      'Admin';
-    return (role || 'Admin').toString().trim();
+    return (this.authService.getUserRole() || '').trim();
   }
 
   private refreshRoleState(): void {

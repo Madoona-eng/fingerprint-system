@@ -92,7 +92,7 @@
       </select>
     </div>
 
-    <div class="filter-field">
+    <div class="filter-field" *ngIf="!isDepartmentManager">
       <label>الإدارة</label>
       <select
         [ngModel]="dateRangeDepartmentId"
@@ -321,7 +321,10 @@
         <div class="notes-modal-empty">لا توجد ملاحظات</div>
       </ng-template>
 
-      <div class="notes-modal-actions" *ngIf="notesModalRow && needsReview(notesModalRow)">
+      <div
+        class="notes-modal-actions"
+        *ngIf="canMarkReviewed && notesModalRow && needsReview(notesModalRow)"
+      >
         <button
           type="button"
           class="review-btn"

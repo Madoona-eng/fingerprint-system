@@ -36,11 +36,16 @@ export class EmployeesListComponent {
   @Input() systemSettingsData: boolean | null = null;
   @Input() systemSettingsUpdating = false;
   @Input() isSuperAdmin = false;
+  @Input() isDepartmentManager = false;
 
   confirmToggle = false;
 
   get shouldShowLocationSelector(): boolean {
     return this.isSuperAdmin && this.locationOptions.length > 1;
+  }
+
+  get shouldShowDepartmentSelector(): boolean {
+    return !this.isDepartmentManager;
   }
 
   get shouldDisableDepartments(): boolean {

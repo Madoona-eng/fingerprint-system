@@ -85,6 +85,7 @@ export class EmployeesComponent implements OnInit {
 
   selectedEmployeeId: number | null = null;
   isSuperAdmin = false;
+  isDepartmentManager = false;
   isDepartmentSelectionEnabled = false;
 
   selectedEmployeeForDetails: Employee | null = null;
@@ -407,8 +408,11 @@ export class EmployeesComponent implements OnInit {
 
   ngOnInit(): void {
     this.initForm();
-    const role = this.authService.getUserRole();
-    this.isSuperAdmin = (role || '').trim().toLowerCase() === 'superadmin';
+    this.isSuperAdmin = this.authService.isSuperAdmin();
+    this.isDepartmentManager = this.authService.isDepartmentManager();
+    if (this.isDepartmentManager) {
+      this.departmentId = this.authService.getUserDepartmentId();
+    }
     this.loadLocations();
     this.route.queryParams.subscribe((params) => {
       const requestedPage = String(params['page'] || 'list') as EmployeePage;
@@ -600,13 +604,7 @@ export class EmployeesComponent implements OnInit {
   }
 
   private getSuperAdminLocationId(): number {
-    const storedLocationId = Number(localStorage.getItem('locationId'));
-
-    if (Number.isFinite(storedLocationId) && storedLocationId > 0) {
-      return storedLocationId;
-    }
-
-    return 2;
+    return this.authService.getUserLocationId() ?? 2;
   }
 
   private mapLocationOptions(response: any): Array<{ id: number; name: string }> {
@@ -1291,7 +1289,7 @@ export class EmployeesComponent implements OnInit {
 
   clearSearch(): void {
     this.searchTerm = '';
-    this.departmentId = null;
+    this.departmentId = this.isDepartmentManager ? this.authService.getUserDepartmentId() : null;
     this.pageNumber = 1;
     this.loadEmployees();
   }

@@ -1,4 +1,7 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+
+import { AuthService } from './auth/Services/auth.service';
 
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { EmployeesComponent } from './pages/employees/component/employees.component';
@@ -8,7 +11,7 @@ import { superAdminGuard } from './auth/guards/super-admin.guard';
 import { FingerprintSheetComponent } from './pages/fingerprint-sheet/component/fingerprint-sheet.component';
 
 // ✅ المسارات الصحيحة والدقيقة 100% متوافقة مع مجلدات مشروعك الفعلي:
-import { EmployeeFormComponent } from './pages/employees/component/form/employee-form.component'; 
+import { EmployeeFormComponent } from './pages/employees/component/form/employee-form.component';
 import { EmployeeEditComponent } from './pages/employees/component/edit/employee-edit.component';
 import { EmployeeDetailsComponent } from './pages/employees/component/details/employee-details.component';
 
@@ -26,21 +29,21 @@ export const routes: Routes = [
         path: 'employees',
         children: [
           {
-            path: '', 
+            path: '',
             component: EmployeesComponent
           },
           {
-            path: 'add', 
-            component: EmployeeFormComponent, // ✅ نستخدم نفس مكون الفورم المشترك للإضافة مباشرة
+            path: 'add',
+            component: EmployeeFormComponent,
             canActivate: [superAdminGuard]
           },
           {
-            path: 'edit/:id', 
+            path: 'edit/:id',
             component: EmployeeEditComponent,
             canActivate: [superAdminGuard]
           },
           {
-            path: 'details/:id', 
+            path: 'details/:id',
             component: EmployeeDetailsComponent
           }
         ]
@@ -66,7 +69,15 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/departments/component/departments.component').then(
             (m) => m.DepartmentsComponent
-          )
+          ),
+        canActivate: [
+          () => {
+            const authService = inject(AuthService);
+            return authService.isDepartmentManager()
+              ? inject(Router).createUrlTree(['/dashboard/employees'])
+              : true;
+          }
+        ]
       },
       {
         path: 'deleted-employees',
