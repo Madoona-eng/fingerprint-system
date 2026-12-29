@@ -1458,6 +1458,7 @@ export class EmployeesComponent implements OnInit {
       'كود الموظف': row.employeeCode || employeeCode,
       'اسم الموظف': row.employeeName || row.name || employeeName,
       التاريخ: row.date || row.attendanceDate || row.from || '-',
+      الإدارة: row.departmentName || '-',
       'ميعاد الحضور': row.scheduleIn || row.attendanceScheduleIn || '-',
       'فترة التأخير': formatGraceDeadline(
         row.scheduleIn,

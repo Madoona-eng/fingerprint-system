@@ -8,7 +8,7 @@
   color: #2d3748;
   background-color: #f7fafc;
   padding: 24px;
-  max-width: 1300px;
+  max-width: 1440px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -467,17 +467,17 @@ th {
   font-weight: 600;
   padding: 10px 4px; /* تقليل المساحات الداخلية */
   border-bottom: 2px solid #e2e8f0;
-  font-size: 0.8rem; /* تصغير الخط قليلاً ليتسع */
+  font-size: 0.78rem; /* تصغير الخط قليلاً ليتسع */
   white-space: normal; /* السماح بالنزول لسطر جديد عند الضيق */
   text-align: center;
   vertical-align: middle;
 }
 
 td {
-  padding: 12px 4px; /* تقليل الـ padding للحفاظ على المساحة */
+  padding: 10px 4px; /* تقليل الـ padding للحفاظ على المساحة */
   border-bottom: 1px solid #f1f5f9;
   color: #334155;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   white-space: normal; /* السماح للقيم الطويلة بالالتفاف */
   text-align: center;
   vertical-align: middle;
@@ -490,34 +490,37 @@ tr:hover td {
 
 /* تحديد توزيع عرض الأعمدة الذكي (مجموع النسب = 100%) */
 table th:nth-child(1) {
-  width: 11%;
+  width: 9.5%;
 } /* التاريخ */
 table th:nth-child(2) {
-  width: 9%;
-} /* ميعاد الحضور */
+  width: 12.5%;
+} /* الإدارة */
 table th:nth-child(3) {
-  width: 9%;
-} /* فترة التأخير */
+  width: 7.5%;
+} /* ميعاد الحضور */
 table th:nth-child(4) {
-  width: 9%;
-} /* ميعاد الانصراف */
+  width: 7.5%;
+} /* فترة التأخير */
 table th:nth-child(5) {
-  width: 9%;
-} /* وقت الحضور */
+  width: 7.5%;
+} /* ميعاد الانصراف */
 table th:nth-child(6) {
-  width: 9%;
-} /* وقت الانصراف */
+  width: 7.5%;
+} /* وقت الحضور */
 table th:nth-child(7) {
-  width: 9%;
-} /* ساعات العمل */
+  width: 7.5%;
+} /* وقت الانصراف */
 table th:nth-child(8) {
-  width: 9%;
-} /* دقائق التأخير */
+  width: 8.5%;
+} /* ساعات العمل */
 table th:nth-child(9) {
-  width: 14%;
-} /* الحالة */
+  width: 7.5%;
+} /* دقائق التأخير */
 table th:nth-child(10) {
-  width: 12%;
+  width: 13%;
+} /* الحالة */
+table th:nth-child(11) {
+  width: 11.5%;
 } /* ملاحظات */
 
 td .status-badge {

@@ -203,6 +203,7 @@
         <thead>
           <tr>
             <th>التاريخ</th>
+            <th>الإدارة</th>
             <th>ميعاد الحضور</th>
             <th>فترة التأخير</th>
             <th>ميعاد الانصراف</th>
@@ -217,6 +218,7 @@
         <tbody>
           <tr *ngFor="let row of employeeDetailsRows">
             <td>{{ row.date || '-' }}</td>
+            <td>{{ row.departmentName || '-' }}</td>
             <td>{{ row.scheduleIn || '-' }}</td>
             <td>{{ formatGraceDeadline(row.scheduleIn, row.graceTime) }}</td>
             <td>{{ row.scheduleOut || '-' }}</td>

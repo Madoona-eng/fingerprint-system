@@ -82,6 +82,7 @@ export interface Employee {
 export interface AttendanceBasicRow {
   id: number;
   date: string;
+  departmentName?: string | null;
   actualIn?: string | null;
   actualOut?: string | null;
   scheduleIn: string;
