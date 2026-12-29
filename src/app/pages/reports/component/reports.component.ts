@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { getAttendanceStatusLabel } from '../../../shared/utils/attendance-status.util';
+import { displayDateToApi } from '../../../shared/utils/date-format.util';
 import { exportToExcel } from '../../../shared/utils/excel.util';
 import { EmployeesService } from '../../employees/service/employees.service';
 import { AnalyticsStats } from '../model/models';
@@ -120,7 +121,7 @@ export class ReportsComponent implements OnInit {
       this.errorMessage = 'قم بتحديد الموقع أولاً قبل تطبيق الفلترة';
       return;
     }
-    const apiDate = this.displayDateToApi(this.analyticsDateDisplay);
+    const apiDate = displayDateToApi(this.analyticsDateDisplay);
 
     if (!apiDate) {
       this.errorMessage = 'من فضلك اكتب التاريخ بطريقة صحيحة مثل: 31/03/2026';
@@ -312,41 +313,6 @@ export class ReportsComponent implements OnInit {
     const month = this.pad(date.getMonth() + 1);
     const year = date.getFullYear();
     return `${day}/${month}/${year}`;
-  }
-
-  private displayDateToApi(displayDate: string): string {
-    const text = String(displayDate || '').trim();
-    if (!text) return '';
-
-    const normalizedText = text.replace(/[.\-]/g, '/');
-
-    let day = 0;
-    let month = 0;
-    let year = 0;
-
-    const slashMatch = normalizedText.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-
-    if (slashMatch) {
-      day = Number(slashMatch[1]);
-      month = Number(slashMatch[2]);
-      year = Number(slashMatch[3]);
-    } else {
-      const digits = normalizedText.replace(/\D/g, '');
-      if (!/^\d{8}$/.test(digits)) return '';
-
-      day = Number(digits.slice(0, 2));
-      month = Number(digits.slice(2, 4));
-      year = Number(digits.slice(4, 8));
-    }
-
-    const date = new Date(year, month - 1, day);
-
-    const isValidDate =
-      date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-
-    if (!isValidDate) return '';
-
-    return `${year}-${this.pad(month)}-${this.pad(day)}`;
   }
 
   private apiDateToDisplay(apiDate: string): string {

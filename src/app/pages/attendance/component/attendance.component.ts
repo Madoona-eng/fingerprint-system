@@ -5,7 +5,8 @@ import { firstValueFrom } from 'rxjs';
 import { WorkBook, WorkSheet, read, utils } from 'xlsx';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { getAttendanceStatusLabel } from '../../../shared/utils/attendance-status.util';
-import { exportToExcel, exportToExcelMultiSheet } from '../../../shared/utils/excel.util';
+import { displayDateToApi } from '../../../shared/utils/date-format.util';
+import { exportToExcelMultiSheet } from '../../../shared/utils/excel.util';
 import { formatGraceDeadline } from '../../../shared/utils/time-format.util';
 import { EmployeesService } from '../../employees/service/employees.service';
 import { AttendancePayload, DailyAttendanceRowDto, FingerprintPunch } from '../model/models';
@@ -233,70 +234,10 @@ export class AttendanceComponent implements OnInit {
         .map((key) => `${key}: ${errors[key].join(' - ')}`)
         .join(' | ');
 
-      return this.translateApiMessage(messages, 'حدث خطأ في التحقق من البيانات');
+      return messages || 'حدث خطأ في التحقق من البيانات';
     }
 
-    return this.translateApiMessage(
-      err?.error?.message || err?.error?.title || err?.message || 'حدث خطأ أثناء الحفظ',
-      'حدث خطأ أثناء الحفظ',
-    );
-  }
-
-  // ============================================================
-  // translateApiMessage (private)
-  // ============================================================
-  private translateApiMessage(message: string | null | undefined, fallback: string = ''): string {
-    const raw = String(message || '').trim();
-
-    if (!raw) {
-      return fallback;
-    }
-
-    const replacements: Array<[string, string]> = [
-      [
-        'checkout completed from next day import - please verify',
-        'تم إكمال الخروج من استيراد اليوم التالي - يرجى التحقق',
-      ],
-      ['checkout completed from next day import', 'تم إكمال الخروج من استيراد اليوم التالي'],
-      ['please verify', 'يرجى التحقق'],
-      ['verify', 'تحقق'],
-      ['completed', 'اكتمل'],
-      ['import', 'استيراد'],
-      ['next day', 'اليوم التالي'],
-      ['checkout', 'الخروج'],
-      ['check out', 'الخروج'],
-      ['checkin', 'الدخول'],
-      ['check in', 'الدخول'],
-      ['missing', 'مفقود'],
-      ['review', 'مراجعة'],
-      ['reviewed', 'تمت المراجعة'],
-      ['success', 'نجاح'],
-      ['failed', 'فشل'],
-      ['error', 'خطأ'],
-      ['warning', 'تحذير'],
-      ['not found', 'غير موجود'],
-      ['invalid', 'غير صالح'],
-      ['required', 'مطلوب'],
-      ['already', 'موجود بالفعل'],
-      ['unable to', 'غير قادر على'],
-      ['cannot', 'لا يمكن'],
-      ['needs review', 'يحتاج مراجعة'],
-      ['needs revision', 'يحتاج مراجعة'],
-      ['needs', 'يحتاج'],
-      ['without', 'بدون'],
-      ['check in without check out', 'دخول بدون خروج'],
-      ['check out without check in', 'خروج بدون دخول'],
-      ['checkout without checkin', 'خروج بدون دخول'],
-      ['checkin without checkout', 'دخول بدون خروج'],
-    ];
-
-    let translated = raw;
-
-    replacements.forEach(([source, target]) => {
-      translated = translated.replace(new RegExp(source, 'gi'), target);
-    });
-
-    return translated;
+    return err?.error?.message || err?.error?.title || err?.message || 'حدث خطأ أثناء الحفظ';
   }
 
   // ============================================================
@@ -306,7 +247,7 @@ export class AttendanceComponent implements OnInit {
     const displayValue = String(value || '').trim();
 
     // Convert the display string (e.g. 31/03/2026) to API date (YYYY-MM-DD)
-    const apiDate = this.displayDateToApi(displayValue);
+    const apiDate = displayDateToApi(displayValue);
 
     if (field === 'from') {
       this.dateRangeFromDisplay = displayValue;
@@ -399,7 +340,7 @@ export class AttendanceComponent implements OnInit {
   // displayDateToNative
   // ============================================================
   displayDateToNative(displayDate: string): string {
-    return this.displayDateToApi(displayDate);
+    return displayDateToApi(displayDate);
   }
 
   // ============================================================
@@ -413,52 +354,6 @@ export class AttendanceComponent implements OnInit {
     const [year, month, day] = apiDate.split('-');
 
     return `${day}/${month}/${year}`;
-  }
-
-  // ============================================================
-  // displayDateToApi (private) [dateRange helper]
-  // ============================================================
-  private displayDateToApi(displayDate: string): string {
-    const text = String(displayDate || '').trim();
-
-    if (!text) {
-      return '';
-    }
-
-    const normalizedText = text.replace(/[.\-]/g, '/');
-
-    let day = 0;
-    let month = 0;
-    let year = 0;
-
-    const slashMatch = normalizedText.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-
-    if (slashMatch) {
-      day = Number(slashMatch[1]);
-      month = Number(slashMatch[2]);
-      year = Number(slashMatch[3]);
-    } else {
-      const digits = normalizedText.replace(/\D/g, '');
-
-      if (!/^\d{8}$/.test(digits)) {
-        return '';
-      }
-
-      day = Number(digits.slice(0, 2));
-      month = Number(digits.slice(2, 4));
-      year = Number(digits.slice(4, 8));
-    }
-
-    const date = new Date(year, month - 1, day);
-
-    const isValidDate =
-      date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-
-    if (!isValidDate) {
-      return '';
-    }
-
-    return `${year}-${this.pad(month)}-${this.pad(day)}`;
   }
 
   // ============================================================
@@ -794,10 +689,7 @@ export class AttendanceComponent implements OnInit {
         console.log('Mark Attendance Reviewed Response:', response);
 
         if (response?.isSuccess === false) {
-          this.dateRangeErrorMessage = this.translateApiMessage(
-            response?.message,
-            'فشل اعتماد مراجعة سجل الحضور',
-          );
+          this.dateRangeErrorMessage = response?.message || 'فشل اعتماد مراجعة سجل الحضور';
           this.reviewingAttendanceId = null;
           return;
         }
@@ -816,10 +708,8 @@ export class AttendanceComponent implements OnInit {
       error: (err) => {
         console.log('Mark attendance reviewed error:', err);
 
-        this.dateRangeErrorMessage = this.translateApiMessage(
-          err?.error?.message || err?.message || 'حدث خطأ أثناء اعتماد مراجعة سجل الحضور',
-          'حدث خطأ أثناء اعتماد مراجعة سجل الحضور',
-        );
+        this.dateRangeErrorMessage =
+          err?.error?.message || err?.message || 'حدث خطأ أثناء اعتماد مراجعة سجل الحضور';
 
         this.reviewingAttendanceId = null;
       },
@@ -1284,7 +1174,7 @@ export class AttendanceComponent implements OnInit {
         this.isImporting = false;
 
         if (response?.isSuccess === false) {
-          this.errorMessage = this.translateApiMessage(response?.message, 'فشل استيراد الشيت');
+          this.errorMessage = response?.message || 'فشل استيراد الشيت';
           this.conflictingCodes = Array.isArray(response?.data?.conflictingCodes)
             ? response.data.conflictingCodes
             : [];
@@ -1369,10 +1259,8 @@ export class AttendanceComponent implements OnInit {
         console.log('Bulk attendance error:', err);
 
         this.isImporting = false;
-        this.errorMessage = this.translateApiMessage(
-          err?.error?.message || err?.message || 'حدث خطأ أثناء حفظ بيانات الحضور في السيستم',
-          'حدث خطأ أثناء حفظ بيانات الحضور في السيستم',
-        );
+        this.errorMessage =
+          err?.error?.message || err?.message || 'حدث خطأ أثناء حفظ بيانات الحضور في السيستم';
         this.conflictingCodes = Array.isArray(err?.error?.data?.conflictingCodes)
           ? err.error.data.conflictingCodes
           : [];
@@ -1447,13 +1335,11 @@ export class AttendanceComponent implements OnInit {
           console.log('Attendance date range error:', err);
 
           this.dateRangeRows = [];
-          this.dateRangeErrorMessage = this.translateApiMessage(
+          this.dateRangeErrorMessage =
             err?.error?.message ||
-              err?.error?.title ||
-              err?.message ||
-              'حدث خطأ أثناء تحميل سجلات الحضور',
-            'حدث خطأ أثناء تحميل سجلات الحضور',
-          );
+            err?.error?.title ||
+            err?.message ||
+            'حدث خطأ أثناء تحميل سجلات الحضور';
 
           this.isLoadingDateRange = false;
         },
@@ -1464,8 +1350,8 @@ export class AttendanceComponent implements OnInit {
   // applyDateRangeFilter --- entry point that decides: searchEmployee() OR loadAttendanceByDateRange()
   // ============================================================
   applyDateRangeFilter(): void {
-    const fromApiDate = this.displayDateToApi(this.dateRangeFromDisplay);
-    const toApiDate = this.displayDateToApi(this.dateRangeToDisplay);
+    const fromApiDate = displayDateToApi(this.dateRangeFromDisplay);
+    const toApiDate = displayDateToApi(this.dateRangeToDisplay);
 
     if (!fromApiDate || !toApiDate) {
       this.dateRangeErrorMessage = 'من فضلك اكتب التاريخ بطريقة صحيحة مثل: 31/03/2026';

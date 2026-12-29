@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../../auth/Services/auth.service';
 import { PaginationComponent } from '../../../../shared/pagination/pagination.component';
+import { displayDateToApi } from '../../../../shared/utils/date-format.util';
 import { exportToExcel } from '../../../../shared/utils/excel.util';
 import { EmployeesService } from '../../../employees/service/employees.service';
 import { EmployeeLateSummaryRow } from '../../model/models';
@@ -75,7 +76,7 @@ export class LateSummaryComponent implements OnInit {
       formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
     }
 
-    const apiDate = this.displayDateToApi(formatted);
+    const apiDate = displayDateToApi(formatted);
 
     if (field === 'from') {
       this.fromDateDisplay = formatted;
@@ -145,8 +146,8 @@ export class LateSummaryComponent implements OnInit {
   }
 
   async loadLateSummary(): Promise<void> {
-    const fromApiDate = this.displayDateToApi(this.fromDateDisplay);
-    const toApiDate = this.displayDateToApi(this.toDateDisplay);
+    const fromApiDate = displayDateToApi(this.fromDateDisplay);
+    const toApiDate = displayDateToApi(this.toDateDisplay);
 
     if (!fromApiDate || !toApiDate) {
       this.errorMessage = 'من فضلك اكتب التاريخ بطريقة صحيحة مثل: 31/03/2026';
@@ -320,24 +321,5 @@ export class LateSummaryComponent implements OnInit {
     if (!apiDate || !/^\d{4}-\d{2}-\d{2}$/.test(apiDate)) return '';
     const [year, month, day] = apiDate.split('-');
     return `${day}/${month}/${year}`;
-  }
-
-  private displayDateToApi(displayDate: string): string {
-    const text = String(displayDate || '').trim();
-    if (!text) return '';
-
-    const match = text.replace(/[.\-]/g, '/').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-    if (!match) return '';
-
-    const day = Number(match[1]);
-    const month = Number(match[2]);
-    const year = Number(match[3]);
-    const date = new Date(year, month - 1, day);
-
-    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
-      return '';
-    }
-
-    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   }
 }

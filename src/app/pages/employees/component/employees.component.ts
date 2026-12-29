@@ -10,6 +10,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { WorkBook, WorkSheet, read, utils } from 'xlsx';
+import { displayDateToApi } from '../../../shared/utils/date-format.util';
 import { exportToExcel } from '../../../shared/utils/excel.util';
 import { formatGraceDeadline } from '../../../shared/utils/time-format.util';
 
@@ -759,7 +760,7 @@ export class EmployeesComponent implements OnInit {
   }
 
   loadEmployeesAnalytics(): void {
-    const apiDate = this.analyticsDisplayDateToApi(this.analyticsDateDisplay);
+    const apiDate = displayDateToApi(this.analyticsDateDisplay);
 
     if (!apiDate) {
       this.employeesAnalyticsErrorMessage = 'من فضلك اكتب التاريخ بطريقة صحيحة مثل: 31/03/2026';
@@ -992,45 +993,6 @@ export class EmployeesComponent implements OnInit {
     const year = date.getFullYear();
 
     return `${day}/${month}/${year}`;
-  }
-
-  private analyticsDisplayDateToApi(displayDate: string): string {
-    const text = String(displayDate || '').trim();
-
-    if (!text) return '';
-
-    const normalizedText = text.replace(/[.\-]/g, '/');
-
-    let day = 0;
-    let month = 0;
-    let year = 0;
-
-    const slashMatch = normalizedText.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-
-    if (slashMatch) {
-      day = Number(slashMatch[1]);
-      month = Number(slashMatch[2]);
-      year = Number(slashMatch[3]);
-    } else {
-      const digits = normalizedText.replace(/\D/g, '');
-
-      if (!/^\d{8}$/.test(digits)) {
-        return '';
-      }
-
-      day = Number(digits.slice(0, 2));
-      month = Number(digits.slice(2, 4));
-      year = Number(digits.slice(4, 8));
-    }
-
-    const date = new Date(year, month - 1, day);
-
-    const isValidDate =
-      date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-
-    if (!isValidDate) return '';
-
-    return `${year}-${this.analyticsPad(month)}-${this.analyticsPad(day)}`;
   }
 
   private analyticsApiDateToDisplay(apiDate: string): string {

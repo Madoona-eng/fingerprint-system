@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { PaginationComponent } from '../../../shared/pagination/pagination.component';
+import { displayDateToApi } from '../../../shared/utils/date-format.util';
 import { exportToExcel } from '../../../shared/utils/excel.util';
 import { RawPunchRecord } from '../model/models';
 import { FingerprintSheetService } from '../service/fingerprint-sheet.service';
@@ -79,7 +80,7 @@ export class FingerprintSheetComponent implements OnInit {
   }
 
   onDateInputChange(value: string): void {
-    const apiDate = value ? this.displayDateToApi(value) : '';
+    const apiDate = value ? displayDateToApi(value) : '';
     this.date = apiDate;
     this.dateDisplay = this.apiDateToDisplay(apiDate);
   }
@@ -124,47 +125,6 @@ export class FingerprintSheetComponent implements OnInit {
 
     const [year, month, day] = apiDate.split('-');
     return `${day}/${month}/${year}`;
-  }
-
-  private displayDateToApi(displayDate: string): string {
-    const text = String(displayDate || '').trim();
-
-    if (!text) {
-      return '';
-    }
-
-    const normalizedText = text.replace(/[.\-]/g, '/');
-    let day = 0;
-    let month = 0;
-    let year = 0;
-
-    const slashMatch = normalizedText.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-
-    if (slashMatch) {
-      day = Number(slashMatch[1]);
-      month = Number(slashMatch[2]);
-      year = Number(slashMatch[3]);
-    } else {
-      const digits = normalizedText.replace(/\D/g, '');
-
-      if (!/^\d{8}$/.test(digits)) {
-        return '';
-      }
-
-      day = Number(digits.slice(0, 2));
-      month = Number(digits.slice(2, 4));
-      year = Number(digits.slice(4, 8));
-    }
-
-    const date = new Date(year, month - 1, day);
-    const isValidDate =
-      date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-
-    if (!isValidDate) {
-      return '';
-    }
-
-    return `${year}-${this.pad(month)}-${this.pad(day)}`;
   }
 
   formatDisplayValue(value: unknown): string {
