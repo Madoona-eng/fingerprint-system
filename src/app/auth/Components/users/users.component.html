@@ -1,0 +1,186 @@
+<div class="users-page" dir="rtl">
+  <section class="users-card">
+    <header class="users-header">
+      <div>
+        <h1>إدارة الحسابات</h1>
+        <p>عرض جميع حسابات المستخدمين وتفعيلها أو تعطيلها</p>
+      </div>
+
+      <a routerLink="/dashboard/create-account" class="add-user-btn">
+        <mat-icon>person_add</mat-icon>
+        <span>إنشاء حساب جديد</span>
+      </a>
+    </header>
+
+    <div class="users-filters">
+      <div class="filter-field">
+        <label for="roleFilter">الدور</label>
+        <select id="roleFilter" [(ngModel)]="selectedRole">
+          <option [ngValue]="null">جميع الأدوار</option>
+          @for (r of roleOptions; track r.value) {
+            <option [ngValue]="r.value">{{ r.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="locationFilter">الموقع</label>
+        <select
+          id="locationFilter"
+          [(ngModel)]="selectedLocationId"
+          (ngModelChange)="onLocationFilterChange()"
+        >
+          <option [ngValue]="null">جميع المواقع</option>
+          @for (loc of locations; track loc.id) {
+            <option [ngValue]="loc.id">{{ loc.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="departmentFilter">الإدارة</label>
+        <select
+          id="departmentFilter"
+          [(ngModel)]="selectedDepartmentId"
+          [disabled]="!selectedLocationId || isLoadingDepartments"
+        >
+          <option [ngValue]="null">
+            @if (!selectedLocationId) {
+              اختر الموقع أولاً
+            } @else if (isLoadingDepartments) {
+              جاري تحميل الإدارات...
+            } @else {
+              جميع الإدارات
+            }
+          </option>
+          @for (dep of departments; track dep.id) {
+            <option [ngValue]="dep.id">{{ dep.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="statusFilter">الحالة</label>
+        <select id="statusFilter" [(ngModel)]="selectedIsActive">
+          <option [ngValue]="null">الكل</option>
+          <option [ngValue]="true">مفعل</option>
+          <option [ngValue]="false">معطل</option>
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button
+          mat-flat-button
+          type="button"
+          class="btn-apply"
+          [disabled]="isLoading"
+          (click)="applyFilters()"
+        >
+          <mat-icon>filter_alt</mat-icon>
+          تطبيق الفلترة
+        </button>
+
+        <button
+          mat-stroked-button
+          type="button"
+          class="btn-clear"
+          [disabled]="isLoading"
+          (click)="clearFilters()"
+        >
+          <mat-icon>filter_alt_off</mat-icon>
+          مسح الفلترة
+        </button>
+
+        <button
+          mat-flat-button
+          type="button"
+          class="btn-export"
+          [disabled]="isLoading || users.length === 0"
+          (click)="exportUsersToExcel()"
+        >
+          <mat-icon>table_view</mat-icon>
+          تصدير إكسيل
+        </button>
+      </div>
+    </div>
+
+    @if (errorMessage) {
+      <div class="error-message">{{ errorMessage }}</div>
+    }
+
+    @if (isLoading) {
+      <div class="loading-state">جاري تحميل الحسابات...</div>
+    } @else if (users.length === 0 && !errorMessage) {
+      <div class="empty-state">لا توجد حسابات مطابقة للفلاتر المختارة.</div>
+    } @else if (users.length > 0) {
+      <div class="table-section">
+        <div class="table-header">
+          <h3>قائمة الحسابات</h3>
+          <span class="users-count-badge">
+            الإجمالي: <strong>{{ users.length }}</strong> حساب
+          </span>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>اسم المستخدم</th>
+                <th>الدور</th>
+                <th>الموقع</th>
+                <th>الإدارة</th>
+                <th>الحالة</th>
+                <th>تاريخ الإنشاء</th>
+                <th>تفعيل / تعطيل</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of users; track user.id; let i = $index) {
+                <tr>
+                  <td>{{ i + 1 }}</td>
+                  <td class="username-cell">{{ user.userName }}</td>
+                  <td>
+                    <span class="role-pill">{{ getRoleLabel(user.role) }}</span>
+                  </td>
+                  <td>{{ user.locationName || '—' }}</td>
+                  <td>{{ user.departmentName || '—' }}</td>
+                  <td>
+                    <span
+                      class="status-badge"
+                      [ngClass]="user.isActive ? 'status-present' : 'status-absent'"
+                    >
+                      {{ user.isActive ? 'مفعل' : 'معطل' }}
+                    </span>
+                  </td>
+                  <td>{{ user.createdAt | date: 'yyyy/MM/dd' }}</td>
+                  <td>
+                    <label
+                      class="toggle-switch"
+                      [class.disabled]="togglingUserId === user.id || isCurrentUser(user)"
+                      [matTooltip]="
+                        isCurrentUser(user)
+                          ? 'لا يمكنك تعطيل حسابك الحالي'
+                          : user.isActive
+                            ? 'تعطيل الحساب'
+                            : 'تفعيل الحساب'
+                      "
+                    >
+                      <input
+                        type="checkbox"
+                        [checked]="user.isActive"
+                        [disabled]="togglingUserId === user.id || isCurrentUser(user)"
+                        (click)="$event.preventDefault(); onToggleActive(user)"
+                      />
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </section>
+</div>

@@ -1,38 +1,17 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { ENV } from '../../shared/env';
+import {
+  AccountUserItem,
+  AccountUsersFilter,
+  ApiResponse,
+  LoginDto,
+  LoginResponseData,
+  RegisterDto,
+} from '../models/auth.models';
 
-// تعريف الـ Interfaces في نفس الملف أو يمكنك نقلها لملف منفصل لاحقاً
-export interface LoginDto {
-  userName: string;
-  password: string;
-}
-
-export interface RegisterDto {
-  userName: string;
-  password: string;
-  confirmPassword: string;
-  role: 'SuperAdmin' | 'LocationAdmin' | 'DepartmentManager';
-  locationId: number | null;
-  departmentId: number | null;
-}
-
-export interface LoginResponseData {
-  userName: string;
-  role: string;
-  token: string;
-  accessTokenExpiresAt: string;
-  locationId?: number | null;
-  departmentId?: number | null;
-}
-
-export interface ApiResponse<T> {
-  data: T;
-  isSuccess: boolean;
-  errorCode: string;
-  message: string;
-}
+export * from '../models/auth.models';
 
 @Injectable({
   providedIn: 'root'
@@ -41,8 +20,18 @@ export class AuthService {
   // الرابط الخاص بالـ API الموضح في الصور السابقة
   private apiUrl = `${ENV.apiBaseUrl}/Account/login`;
   private registerUrl = `${ENV.apiBaseUrl}/Account/register`;
+  private usersUrl = `${ENV.apiBaseUrl}/Account/users`;
 
   constructor(private http: HttpClient) { }
+
+  private getAuthHeaders(): HttpHeaders {
+    const token = this.getToken();
+    let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    if (token) {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+    return headers;
+  }
 
   // ميثود إرسال طلب تسجيل الدخول
   login(credentials: LoginDto): Observable<ApiResponse<LoginResponseData>> {
@@ -57,13 +46,38 @@ export class AuthService {
   }
 
   register(payload: RegisterDto): Observable<ApiResponse<boolean>> {
-    const token = this.getToken();
-    let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    if (token) {
-      headers = headers.set('Authorization', `Bearer ${token}`);
+    return this.http.post<ApiResponse<boolean>>(this.registerUrl, payload, {
+      headers: this.getAuthHeaders(),
+    });
+  }
+
+  getUsers(filters: AccountUsersFilter = {}): Observable<ApiResponse<AccountUserItem[]>> {
+    let params = new HttpParams();
+    if (filters.role) {
+      params = params.set('role', filters.role);
+    }
+    if (filters.locationId !== null && filters.locationId !== undefined) {
+      params = params.set('locationId', String(filters.locationId));
+    }
+    if (filters.departmentId !== null && filters.departmentId !== undefined) {
+      params = params.set('departmentId', String(filters.departmentId));
+    }
+    if (filters.isActive !== null && filters.isActive !== undefined) {
+      params = params.set('isActive', String(filters.isActive));
     }
 
-    return this.http.post<ApiResponse<boolean>>(this.registerUrl, payload, { headers });
+    return this.http.get<ApiResponse<AccountUserItem[]>>(this.usersUrl, {
+      headers: this.getAuthHeaders(),
+      params,
+    });
+  }
+
+  toggleUserActive(userId: string): Observable<ApiResponse<boolean>> {
+    return this.http.patch<ApiResponse<boolean>>(
+      `${this.usersUrl}/${encodeURIComponent(userId)}/toggle-active`,
+      {},
+      { headers: this.getAuthHeaders() },
+    );
   }
 
   private getToken(): string | null {

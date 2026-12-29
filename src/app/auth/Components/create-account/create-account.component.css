@@ -229,6 +229,7 @@
   cursor: not-allowed;
 }
 
+.btn-view-users,
 .btn-reset {
   height: 56px !important;
   padding: 0 20px !important;
@@ -238,10 +239,21 @@
   font-size: 15px !important;
   font-weight: 700 !important;
   color: #334155 !important;
+  text-decoration: none;
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+
+.btn-view-users {
+  border-color: #2fb5d2 !important;
+  color: #0e7490 !important;
+  background: #f0fdfa !important;
+}
+
+.btn-view-users:hover {
+  background: #ccfbf1 !important;
 }
 
 @media (max-width: 768px) {

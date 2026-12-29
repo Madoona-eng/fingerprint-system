@@ -99,6 +99,14 @@ export const routes: Routes = [
         canActivate: [superAdminGuard],
       },
       {
+        path: 'users',
+        loadComponent: () =>
+          import('./auth/Components/users/users.component').then(
+            (m) => m.UsersComponent,
+          ),
+        canActivate: [superAdminGuard],
+      },
+      {
         path: '',
         redirectTo: 'employees',
         pathMatch: 'full',

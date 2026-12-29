@@ -10,11 +10,12 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { AuthService, RegisterDto } from '../../Services/auth.service';
+import { RouterLink } from '@angular/router';
 import { DepartmentItem, LocationItem } from '../../../pages/departments/model/models';
 import { DepartmentsService } from '../../../pages/departments/service/departments.service';
-
-type AccountRole = 'SuperAdmin' | 'LocationAdmin' | 'DepartmentManager';
+import { getUserRoleLabel, USER_ROLE_OPTIONS, UserRole } from '../../../shared/utils/role.util';
+import { RegisterDto } from '../../models/auth.models';
+import { AuthService } from '../../Services/auth.service';
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9._@+-]+$/;
 const PASSWORD_UPPER_PATTERN = /[A-Z]/;
@@ -52,7 +53,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 @Component({
   selector: 'app-create-account',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatIconModule],
+  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatIconModule, RouterLink],
   templateUrl: './create-account.component.html',
   styleUrls: ['./create-account.component.css'],
 })
@@ -72,11 +73,7 @@ export class CreateAccountComponent implements OnInit {
   successMessage = '';
   errorMessage = '';
 
-  readonly roleOptions: { value: AccountRole; label: string }[] = [
-    { value: 'SuperAdmin', label: 'أدمن' },
-    { value: 'LocationAdmin', label: 'مدير موقع' },
-    { value: 'DepartmentManager', label: 'مدير إدارة' },
-  ];
+  readonly roleOptions = USER_ROLE_OPTIONS;
 
   constructor(
     private fb: FormBuilder,
@@ -101,8 +98,8 @@ export class CreateAccountComponent implements OnInit {
     this.setupRoleAndLocationListeners();
   }
 
-  get selectedRole(): AccountRole | '' {
-    return (this.accountForm.get('role')?.value as AccountRole | '') || '';
+  get selectedRole(): UserRole | '' {
+    return (this.accountForm.get('role')?.value as UserRole | '') || '';
   }
 
   get needsLocation(): boolean {
@@ -138,7 +135,7 @@ export class CreateAccountComponent implements OnInit {
   }
 
   private setupRoleAndLocationListeners(): void {
-    this.accountForm.get('role')?.valueChanges.subscribe((role: AccountRole | '') => {
+    this.accountForm.get('role')?.valueChanges.subscribe((role: UserRole | '') => {
       const locationControl = this.accountForm.get('locationId');
       const departmentControl = this.accountForm.get('departmentId');
 
@@ -238,7 +235,7 @@ export class CreateAccountComponent implements OnInit {
     }
 
     const raw = this.accountForm.getRawValue();
-    const role = raw.role as AccountRole;
+    const role = raw.role as UserRole;
 
     const payload: RegisterDto = {
       userName: String(raw.userName).trim(),
@@ -255,7 +252,7 @@ export class CreateAccountComponent implements OnInit {
       next: (res) => {
         this.isSubmitting = false;
         if (res?.isSuccess) {
-          this.successMessage = `تم إنشاء حساب "${payload.userName}" بنجاح بصلاحية ${this.getRoleLabel(role)}.`;
+          this.successMessage = `تم إنشاء حساب "${payload.userName}" بنجاح بصلاحية ${getUserRoleLabel(role)}.`;
           this.resetForm();
           return;
         }
@@ -280,10 +277,6 @@ export class CreateAccountComponent implements OnInit {
     this.departments = [];
     this.showPassword = false;
     this.showConfirmPassword = false;
-  }
-
-  private getRoleLabel(role: AccountRole): string {
-    return this.roleOptions.find((r) => r.value === role)?.label || role;
   }
 
   private extractErrorMessage(err: any): string {

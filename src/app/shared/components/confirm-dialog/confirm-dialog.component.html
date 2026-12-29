@@ -1,0 +1,23 @@
+<div class="confirm-dialog" dir="rtl">
+  <div class="dialog-icon" [class.icon-move]="data.confirmClass === 'btn-save'">
+    <mat-icon>warning_amber</mat-icon>
+  </div>
+
+  <mat-dialog-content>
+    <p>{{ data.message }}</p>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" (click)="onCancel()">
+      {{ data.cancelText || 'إلغاء' }}
+    </button>
+    <button
+      mat-flat-button
+      type="button"
+      [class]="data.confirmClass || 'btn-danger'"
+      (click)="onConfirm()"
+    >
+      {{ data.confirmText || 'تأكيد' }}
+    </button>
+  </mat-dialog-actions>
+</div>
