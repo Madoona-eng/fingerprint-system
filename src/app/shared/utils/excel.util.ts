@@ -51,7 +51,6 @@ export function styleWorksheetHeader(worksheet: any, headerColor = '1F4E78'): vo
   }
 }
 
-// جديد: خريطة لعرض أعمدة معينة بالاسم (المفتاح زي ما هو في data[0])
 export interface ColumnWidthOptions {
   /** عرض مخصص لأعمدة بعينها، بالاسم: { الكود: 8, يحتاج_مراجعة: 10 } */
   columnWidths?: Record<string, number>;
@@ -61,32 +60,27 @@ export interface ColumnWidthOptions {
   maxWidth?: number;
 }
 
-export function exportToExcel(
+function buildStyledWorksheet(
   data: any[],
-  fileName: string = 'Export-Data',
-  sheetName: string = 'Sheet1',
   wrapTextColumns: string[] = [],
   columnWidthOptions?: ColumnWidthOptions,
   centerColumns: string[] = [],
-): void {
+): any {
   const worksheet = XLSX.utils.json_to_sheet(data);
 
   if (data && data.length > 0) {
     const keys = Object.keys(data[0]);
 
     worksheet['!cols'] = keys.map((key) => {
-      // 1. لو فيه عرض مخصص لهذا العمود بالاسم، استخدمه
       const customWidth = columnWidthOptions?.columnWidths?.[key];
       if (customWidth) {
         return { wch: customWidth };
       }
 
-      // 2. لو فيه عرض افتراضي عام، استخدمه
       if (columnWidthOptions?.defaultWidth) {
         return { wch: columnWidthOptions.defaultWidth };
       }
 
-      // 3. غير كده، احسب تلقائي زي ما كان
       const maxLen = Math.max(key.length, ...data.map((row) => String(row[key] || '').length));
       let width = Math.max(maxLen + 5, 15);
 
@@ -97,47 +91,43 @@ export function exportToExcel(
       return { wch: width };
     });
 
-    if (wrapTextColumns.length > 0) {
-      keys.forEach((key, colIndex) => {
-        if (!wrapTextColumns.includes(key)) return;
+    keys.forEach((key, colIndex) => {
+      const isWrap = wrapTextColumns.includes(key);
+      const isCenter = centerColumns.includes(key);
 
-        for (let r = 1; r <= data.length; r++) {
-          const col = numberToColumn(colIndex + 1);
-          const addr = `${col}${r + 1}`;
-          const cell = worksheet[addr];
-          if (cell) {
-            cell.s = {
-              ...(cell.s || {}),
-              alignment: { ...(cell.s?.alignment || {}), wrapText: true, vertical: 'top' },
-            };
-          }
-        }
-      });
-    }
+      for (let r = 1; r <= data.length; r++) {
+        const addr = `${numberToColumn(colIndex + 1)}${r + 1}`;
+        const cell = worksheet[addr];
+        if (!cell) continue;
 
-    if (centerColumns.length > 0) {
-      keys.forEach((key, colIndex) => {
-        if (!centerColumns.includes(key)) return;
-
-        for (let r = 1; r <= data.length; r++) {
-          const col = numberToColumn(colIndex + 1);
-          const addr = `${col}${r + 1}`;
-          const cell = worksheet[addr];
-          if (cell) {
-            cell.s = {
-              ...(cell.s || {}),
-              alignment: { ...(cell.s?.alignment || {}), horizontal: 'center', vertical: 'center' },
-            };
-          }
-        }
-      });
-    }
+        cell.s = {
+          ...(cell.s || {}),
+          alignment: {
+            ...(cell.s?.alignment || {}),
+            vertical: 'center',
+            ...(isWrap ? { wrapText: true, vertical: 'top' } : {}),
+            ...(isCenter ? { horizontal: 'center' } : {}),
+          },
+        };
+      }
+    });
   }
 
   styleWorksheetHeader(worksheet, '1F4E78');
+  return worksheet;
+}
+
+export function exportToExcel(
+  data: any[],
+  fileName: string = 'Export-Data',
+  sheetName: string = 'Sheet1',
+  wrapTextColumns: string[] = [],
+  columnWidthOptions?: ColumnWidthOptions,
+  centerColumns: string[] = [],
+): void {
+  const worksheet = buildStyledWorksheet(data, wrapTextColumns, columnWidthOptions, centerColumns);
 
   const workbook = XLSX.utils.book_new();
-
   (workbook as any).Workbook = {
     Views: [{ RTL: true }],
   };
@@ -158,6 +148,7 @@ export function exportToExcelMultiSheet(
   fileName: string = 'Export-Data',
   wrapTextColumns: string[] = [],
   columnWidthOptions?: ColumnWidthOptions,
+  centerColumns: string[] = [],
 ): void {
   const workbook = XLSX.utils.book_new();
 
@@ -168,44 +159,10 @@ export function exportToExcelMultiSheet(
   const usedNames = new Set<string>();
 
   sheets.forEach(({ sheetName, data }) => {
-    const worksheet = XLSX.utils.json_to_sheet(data);
-
-    if (data && data.length > 0) {
-      const keys = Object.keys(data[0]);
-
-      worksheet['!cols'] = keys.map((key) => {
-        const customWidth = columnWidthOptions?.columnWidths?.[key];
-        if (customWidth) return { wch: customWidth };
-
-        if (columnWidthOptions?.defaultWidth) return { wch: columnWidthOptions.defaultWidth };
-
-        const maxLen = Math.max(key.length, ...data.map((row) => String(row[key] || '').length));
-        let width = Math.max(maxLen + 5, 15);
-        if (columnWidthOptions?.maxWidth) width = Math.min(width, columnWidthOptions.maxWidth);
-        return { wch: width };
-      });
-
-      if (wrapTextColumns.length > 0) {
-        keys.forEach((key, colIndex) => {
-          if (!wrapTextColumns.includes(key)) return;
-          for (let r = 1; r <= data.length; r++) {
-            const addr = `${numberToColumn(colIndex + 1)}${r + 1}`;
-            const cell = worksheet[addr];
-            if (cell) {
-              cell.s = {
-                ...(cell.s || {}),
-                alignment: { ...(cell.s?.alignment || {}), wrapText: true, vertical: 'top' },
-              };
-            }
-          }
-        });
-      }
-    }
-
-    styleWorksheetHeader(worksheet, '1F4E78');
+    const worksheet = buildStyledWorksheet(data, wrapTextColumns, columnWidthOptions, centerColumns);
 
     // اسم التاب: أقصى 31 حرف، من غير رموز ممنوعة، وفريد
-    let safeName = String(sheetName).replace(/[\\/:?*\[\]]/g, '-').substring(0, 31) || 'Sheet';
+    const safeName = String(sheetName).replace(/[\\/:?*\[\]]/g, '-').substring(0, 31) || 'Sheet';
     let candidate = safeName;
     let i = 2;
     while (usedNames.has(candidate)) {
