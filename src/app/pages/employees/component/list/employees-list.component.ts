@@ -2,12 +2,14 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { SearchableSelectComponent } from '../../../../shared/components/searchable-select/searchable-select.component';
 import { PaginationComponent } from '../../../../shared/pagination/pagination.component';
 import { formatGraceDeadline } from '../../../../shared/utils/time-format.util';
 import { Employee } from '../../model/models';
+import { EmployeeAuditLogDialogComponent } from '../audit-log-dialog/employee-audit-log-dialog.component';
 
 @Component({
   selector: 'app-employees-list',
@@ -18,6 +20,7 @@ import { Employee } from '../../model/models';
     MatIconModule,
     MatSlideToggleModule,
     MatButtonModule,
+    MatDialogModule,
     PaginationComponent,
     SearchableSelectComponent,
   ],
@@ -71,6 +74,8 @@ export class EmployeesListComponent {
   @Output() openNote = new EventEmitter<Employee>();
   @Output() deleteEmployee = new EventEmitter<Employee>();
   @Output() pageChange = new EventEmitter<number>();
+
+  constructor(private dialog: MatDialog) {}
 
   onSearch(): void {
     this.search.emit();
@@ -127,6 +132,23 @@ export class EmployeesListComponent {
 
   onClear(): void {
     this.clear.emit();
+  }
+
+  openAuditLog(emp: Employee): void {
+    if (!this.isSuperAdmin || !emp?.id) {
+      return;
+    }
+
+    this.dialog.open(EmployeeAuditLogDialogComponent, {
+      width: '820px',
+      maxWidth: '94vw',
+      panelClass: 'audit-log-dialog',
+      data: {
+        employeeId: emp.id,
+        employeeName: emp.name || emp.employeeCode,
+        employeeCode: emp.employeeCode || '-',
+      },
+    });
   }
 
   trackByEmployee(index: number, employee: Employee): string | number {

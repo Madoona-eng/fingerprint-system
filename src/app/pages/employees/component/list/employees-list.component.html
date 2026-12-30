@@ -167,6 +167,17 @@
                 *ngIf="isSuperAdmin"
                 mat-icon-button
                 type="button"
+                class="act history"
+                title="سجل التغييرات"
+                (click)="openAuditLog(emp)"
+              >
+                <mat-icon>receipt_long</mat-icon>
+              </button>
+
+              <button
+                *ngIf="isSuperAdmin"
+                mat-icon-button
+                type="button"
                 class="act delete"
                 title="حذف"
                 (click)="deleteEmployee.emit(emp)"

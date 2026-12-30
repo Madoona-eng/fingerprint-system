@@ -56,6 +56,8 @@ button[mat-stroked-button].btn-clear {
 .act.details:hover { background: #cfe0ff; }
 .act.note { color: #16a34a; background: #e6f7ec; }
 .act.note:hover { background: #c9eed6; }
+.act.history { color: #6d28d9; background: #f3e8ff; }
+.act.history:hover { background: #e9d5ff; }
 .act.delete { color: #dc2626; background: #ffeaea; }
 .act.delete:hover { background: #ffcccc; }
 

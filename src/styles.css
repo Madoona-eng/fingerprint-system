@@ -76,3 +76,10 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   box-shadow: 0 24px 50px rgba(15, 23, 42, 0.18) !important;
   overflow: hidden !important;
 }
+
+.audit-log-dialog .mat-mdc-dialog-surface {
+  border-radius: 24px !important;
+  padding: 0 !important;
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.18) !important;
+  overflow: hidden !important;
+}

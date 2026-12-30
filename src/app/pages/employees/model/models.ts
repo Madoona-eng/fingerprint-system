@@ -57,6 +57,16 @@ export interface EmployeeNote {
   isActive: boolean;
 }
 
+export interface EmployeeAuditLog {
+  id: number;
+  fieldName: string;
+  fieldLabel: string;
+  oldValue: string | null;
+  newValue: string | null;
+  changedBy: string;
+  changedAt: string;
+}
+
 export interface Employee {
   id?: number;
   employeeCode: string;

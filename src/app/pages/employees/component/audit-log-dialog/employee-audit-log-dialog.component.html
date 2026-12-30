@@ -1,0 +1,56 @@
+<div class="audit-dialog" dir="rtl">
+  <header class="audit-header">
+    <div>
+      <h1>سجل تغييرات الموظف</h1>
+      <p>{{ data.employeeName }} ({{ data.employeeCode }})</p>
+    </div>
+    <button mat-icon-button type="button" class="close-btn" (click)="close()" aria-label="إغلاق">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <mat-dialog-content class="audit-body">
+    @if (isLoading) {
+      <div class="state-box">جاري تحميل سجل التغييرات...</div>
+    } @else if (errorMessage) {
+      <div class="error-box">{{ errorMessage }}</div>
+    } @else if (logs.length === 0) {
+      <div class="state-box">لا توجد تغييرات مسجلة لهذا الموظف حتى الآن.</div>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>البيان</th>
+              <th>القيمة السابقة</th>
+              <th>القيمة الجديدة</th>
+              <th>تم التعديل بواسطة</th>
+              <th>التاريخ والوقت</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of logs; track log.id) {
+              <tr>
+                <td>
+                  <span class="field-pill">{{ log.fieldLabel }}</span>
+                </td>
+                <td>
+                  <span class="old-val">{{ log.oldValue || '—' }}</span>
+                </td>
+                <td>
+                  <span class="new-val">{{ log.newValue || '—' }}</span>
+                </td>
+                <td>{{ log.changedBy || '—' }}</td>
+                <td class="date-cell">{{ log.changedAt | date: 'yyyy/MM/dd HH:mm' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="audit-footer">
+    <button mat-stroked-button type="button" (click)="close()">إغلاق</button>
+  </mat-dialog-actions>
+</div>
