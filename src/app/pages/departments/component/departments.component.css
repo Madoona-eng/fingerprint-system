@@ -111,22 +111,6 @@
 .success-message,
 .error-message {
   margin-top: 16px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.success-message {
-  color: #065f46;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-}
-
-.error-message {
-  color: #991b1b;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
 }
 
 .loading-state,

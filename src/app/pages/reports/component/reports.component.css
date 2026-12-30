@@ -105,14 +105,7 @@
 
 /* ---------- رسالة الخطأ ---------- */
 .error-message {
-  padding: 14px 18px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 700;
   margin-bottom: 20px;
-  background-color: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fca5a5;
 }
 
 /* ---------- كارت جدول الإحصائيات ---------- */

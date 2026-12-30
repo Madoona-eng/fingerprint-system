@@ -30,83 +30,9 @@
   margin: 0 auto;                   /* لتوسيط الصفحة */
 }
 
-/* ستايل الزرار بتاعك زي ما هو بالضبط مع ضبط المارجن */
-/* تنسيق زر الرجوع للقائمة */
-.back-btn.page-back-btn {
-  margin: 0 0 16px 0;
-  border: none !important;
-  color: #ffffff !important;           /* لون النص الأساسي */
-  background-color: #3bcce4 !important; /* لون الخلفية السماوي */
-  font-weight: 700;
-  font-size: 14px;
-  padding: 8px 18px;
-  border-radius: 10px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 4px 10px rgba(59, 204, 228, 0.3);
-  transition: background-color 150ms ease, transform 80ms ease;
-}
-
-/* إجبار النص (span) والأيقونة على اللون الأبيض */
-.back-btn.page-back-btn span,
-.back-btn.page-back-btn mat-icon {
-  color: #ffffff !important;
-  fill: #ffffff !important;
-}
-
-/* الضبط الخاص بأيقونة Angular Material */
-.back-btn.page-back-btn mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-}
-
-/* تأثير الـ Hover دون تغيير لون النص */
-.back-btn.page-back-btn:hover {
-  background-color: #26b9d1 !important;
-  color: #ffffff !important;
-}
-
-.back-btn.page-back-btn:hover span,
-.back-btn.page-back-btn:hover mat-icon {
-  color: #ffffff !important;
-}
-/* لضمان أن لون أيقونة Angular Material يكون أبيض أيضاً */
-.back-btn.page-back-btn mat-icon {
-  color: #ffffff;
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-}
-
-.back-btn.page-back-btn:hover {
-  background-color: #29b6cc; /* درجة أغمق قليلاً عند التمرير */
-}
-
-.back-btn.page-back-btn:hover {
-  background: rgba(15, 112, 168, 0.05);
-  background-color: #22d3ee;
-}
-
 /* تأكيدي إن الحاوية بتاعة الكارد بتاخد عرض 100% */
 .employee-edit-shell {
   width: 100%;
-}
-
-.back-btn:hover {
-  background: rgba(15, 75, 168, 0.06);
-  box-shadow: 0 6px 18px rgba(15, 75, 168, 0.06);
-}
-
-.back-btn:active {
-  transform: translateY(1px);
-}
-
-.back-btn:focus {
-  outline: 2px solid rgba(15, 75, 168, 0.14);
-  outline-offset: 2px;
 }
 
 .employee-edit-header {

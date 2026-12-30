@@ -1,4 +1,4 @@
-﻿.employee-edit-page {
+.employee-edit-page {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -28,70 +28,8 @@
   margin: 0 auto;
 }
 
-.back-btn.page-back-btn {
-  margin: 0 0 16px 0;
-  border: none !important;
-  color: #ffffff !important;           /* لون النص والرمز أبيض صريح */
-  background-color: #3bcce4 !important; /* لون الخلفية السماوي (مثل الصورة) */
-  font-weight: 700;
-  font-size: 14px;
-  padding: 8px 18px;
-  border-radius: 10px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 4px 12px rgba(59, 204, 228, 0.25);
-  transition: background-color 150ms ease, transform 80ms ease, box-shadow 150ms ease;
-}
-
-/* لضمان تطبيق اللون الأبيض على الـ span وأيقونة Angular Material */
-.back-btn.page-back-btn span,
-.back-btn.page-back-btn mat-icon {
-  color: #ffffff !important;
-  fill: #ffffff !important;
-}
-
-/* ضبط حجم الأيقونة */
-.back-btn.page-back-btn mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-}
-
-/* تأثير عند مرور الماوس (Hover) */
-.back-btn.page-back-btn:hover {
-  background-color: #22d3ee !important; /* درجة سماوية أوضح عند الـ Hover */
-  color: #ffffff !important;
-  box-shadow: 0 6px 16px rgba(34, 211, 238, 0.35);
-}
-
-.back-btn.page-back-btn:hover span,
-.back-btn.page-back-btn:hover mat-icon {
-  color: #ffffff !important;
-}
-
-/* تأثير الضغط (Active) */
-.back-btn.page-back-btn:active {
-  transform: translateY(1px);
-}
-
 .employee-edit-shell {
   width: 100%;
-}
-
-.back-btn:hover {
-  background: rgba(15, 75, 168, 0.06);
-  box-shadow: 0 6px 18px rgba(15, 75, 168, 0.06);
-}
-
-.back-btn:active {
-  transform: translateY(1px);
-}
-
-.back-btn:focus {
-  outline: 2px solid rgba(15, 75, 168, 0.14);
-  outline-offset: 2px;
 }
 
 .employee-edit-form-wrap {
@@ -226,21 +164,6 @@ input[readonly] {
 .success-message,
 .error-message {
   grid-column: 1 / -1;
-  padding: 16px 18px;
-  border-radius: 14px;
-  font-weight: 700;
-}
-
-.success-message {
-  background: #d1fae5;
-  color: #065f46;
-  border: 1px solid #a7f3d0;
-}
-
-.error-message {
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fca5a5;
 }
 
 .form-actions {

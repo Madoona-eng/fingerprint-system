@@ -1,0 +1,21 @@
+/* رسائل النجاح والخطأ الموحدة (قابلة للتخصيص عبر CSS variables أو overrides محلية) */
+.success-message,
+.error-message {
+  margin: var(--msg-margin, 0);
+  padding: var(--msg-padding, 12px 16px);
+  border-radius: var(--msg-radius, 12px);
+  font-size: 14px;
+  font-weight: var(--msg-font-weight, 700);
+}
+
+.success-message {
+  background-color: var(--msg-success-bg, #d1fae5);
+  color: var(--msg-success-color, #065f46);
+  border: 1px solid var(--msg-success-border, #a7f3d0);
+}
+
+.error-message {
+  background-color: var(--msg-error-bg, #fee2e2);
+  color: var(--msg-error-color, #991b1b);
+  border: 1px solid var(--msg-error-border, #fca5a5);
+}

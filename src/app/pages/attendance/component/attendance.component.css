@@ -104,13 +104,16 @@
 }
 
 .file-name,
-.success-message,
-.error-message,
 .error-alert {
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 14px;
   font-size: 14px;
+}
+
+.success-message,
+.error-message {
+  margin-top: 14px;
 }
 
 .file-name {
@@ -134,12 +137,6 @@
 .file-name-value {
   color: #0f172a;
   font-weight: 700;
-}
-
-.success-message {
-  color: #065f46;
-  background: #d1fae5;
-  border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
 .import-summary-grid {
@@ -189,7 +186,6 @@
   border-color: #fecaca;
 }
 
-.error-message,
 .error-alert {
   color: #991b1b;
   background: #fef2f2;
