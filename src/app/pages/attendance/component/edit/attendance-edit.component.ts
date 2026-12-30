@@ -1,15 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon'; // 👈 استيراد الموديول الخاص بالأيقونات
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-attendance-edit',
   standalone: true,
   imports: [
-    CommonModule, 
-    FormsModule, 
-    MatIconModule // 👈 إضافته هنا
+    CommonModule,
+    FormsModule,
+    MatIconModule
   ],
   templateUrl: './attendance-edit.component.html',
   styleUrls: ['./attendance-edit.component.css'],
