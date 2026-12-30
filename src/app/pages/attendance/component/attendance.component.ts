@@ -116,7 +116,7 @@ export class AttendanceComponent implements OnInit {
   get statusOptions(): { value: string; label: string }[] {
     return this.statusApiValues.map((value) => ({
       value,
-      label: this.getAttendanceStatusLabel(value),
+      label: getAttendanceStatusLabel(value),
     }));
   }
 
@@ -374,65 +374,6 @@ export class AttendanceComponent implements OnInit {
   }
 
   // ============================================================
-  // lateDisplayDateToApi (private) [lateSummary helper - UNUSED? check callers]
-  // ============================================================
-  private lateDisplayDateToApi(displayDate: string): string {
-    const text = String(displayDate || '').trim();
-
-    if (!text) {
-      return '';
-    }
-
-    const normalizedText = text.replace(/[.\-]/g, '/');
-
-    let day = 0;
-    let month = 0;
-    let year = 0;
-
-    const slashMatch = normalizedText.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-
-    if (slashMatch) {
-      day = Number(slashMatch[1]);
-      month = Number(slashMatch[2]);
-      year = Number(slashMatch[3]);
-    } else {
-      const digits = normalizedText.replace(/\D/g, '');
-
-      if (!/^\d{8}$/.test(digits)) {
-        return '';
-      }
-
-      day = Number(digits.slice(0, 2));
-      month = Number(digits.slice(2, 4));
-      year = Number(digits.slice(4, 8));
-    }
-
-    const date = new Date(year, month - 1, day);
-
-    const isValidDate =
-      date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-
-    if (!isValidDate) {
-      return '';
-    }
-
-    return `${year}-${this.pad(month)}-${this.pad(day)}`;
-  }
-
-  // ============================================================
-  // lateApiDateToDisplay (private) [lateSummary helper - UNUSED? check callers]
-  // ============================================================
-  private lateApiDateToDisplay(apiDate: string): string {
-    if (!apiDate || !/^\d{4}-\d{2}-\d{2}$/.test(apiDate)) {
-      return '';
-    }
-
-    const [year, month, day] = apiDate.split('-');
-
-    return `${day}/${month}/${year}`;
-  }
-
-  // ============================================================
   // onDragOver
   // ============================================================
   onDragOver(event: DragEvent): void {
@@ -445,7 +386,7 @@ export class AttendanceComponent implements OnInit {
   // ============================================================
   setTodayDateRange(): void {
     const today = new Date();
-    const formattedDate = this.formatDateForInput(today);
+    const formattedDate = this.formatDateToApi(today);
 
     this.dateRangeFrom = formattedDate;
     this.dateRangeTo = formattedDate;
@@ -458,7 +399,7 @@ export class AttendanceComponent implements OnInit {
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
 
-    const formattedDate = this.formatDateForInput(yesterday);
+    const formattedDate = this.formatDateToApi(yesterday);
 
     this.dateRangeFrom = formattedDate;
     this.dateRangeTo = formattedDate;
@@ -471,19 +412,8 @@ export class AttendanceComponent implements OnInit {
     const today = new Date();
     const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
 
-    this.dateRangeFrom = this.formatDateForInput(firstDay);
-    this.dateRangeTo = this.formatDateForInput(today);
-  }
-
-  // ============================================================
-  // formatDateForInput (private) [THIRD near-duplicate date formatter]
-  // ============================================================
-  private formatDateForInput(date: Date): string {
-    const year = date.getFullYear();
-    const month = this.pad(date.getMonth() + 1);
-    const day = this.pad(date.getDate());
-
-    return `${year}-${month}-${day}`;
+    this.dateRangeFrom = this.formatDateToApi(firstDay);
+    this.dateRangeTo = this.formatDateToApi(today);
   }
 
   // ============================================================
@@ -508,7 +438,7 @@ export class AttendanceComponent implements OnInit {
       'ميعاد الانصراف': row.scheduleOut || '-',
       'وقت الحضور': row.actualIn || '-',
       'وقت الانصراف': row.actualOut || '-',
-      الحالة: this.getAttendanceStatusLabel(row.status),
+      الحالة: getAttendanceStatusLabel(row.status),
       'التأخير (د)': row.lateMinutes ?? '-',
       'العمل (س)': this.formatWorkedHours(row.workedMinutes),
       'يحتاج مراجعة': row.needsReview ? 'نعم' : 'لا',
@@ -580,7 +510,7 @@ export class AttendanceComponent implements OnInit {
             totalPages = 0;
           }
 
-          allRows.push(...this.prepareDateRangeRows(items));
+          allRows.push(...items);
           page++;
         }
 
@@ -1078,7 +1008,7 @@ export class AttendanceComponent implements OnInit {
 
     if (value instanceof Date) {
       return {
-        date: this.formatDate(value),
+        date: this.formatDateToApi(value),
         time: `${this.pad(value.getHours())}:${this.pad(value.getMinutes())}:${this.pad(value.getSeconds())}`,
       };
     }
@@ -1301,7 +1231,7 @@ export class AttendanceComponent implements OnInit {
           const data = response?.data || response;
 
           if (Array.isArray(data?.items)) {
-            this.dateRangeRows = this.prepareDateRangeRows(data.items);
+            this.dateRangeRows = data.items;
 
             const incomingPageNumber = Number(data.pageNumber) || 1;
             const incomingPageSize = Number(data.pageSize) || this.dateRangePageSize;
@@ -1316,7 +1246,7 @@ export class AttendanceComponent implements OnInit {
             this.dateRangeTotalCount = incomingTotalCount;
             this.dateRangeTotalPages = incomingTotalPages;
           } else if (Array.isArray(data)) {
-            this.dateRangeRows = this.prepareDateRangeRows(data);
+            this.dateRangeRows = data;
 
             this.dateRangePageNumber = 1;
             this.dateRangeTotalCount = data.length;
@@ -1443,7 +1373,7 @@ export class AttendanceComponent implements OnInit {
           totalPages = 0;
         }
 
-        const prepared = this.prepareDateRangeRows(items);
+        const prepared = items;
 
         const matches = prepared.filter((row: any) => {
           const employeeName = this.normalizeArabicText(
@@ -1519,14 +1449,6 @@ export class AttendanceComponent implements OnInit {
   onDateRangePageChange(page: number): void {
     this.dateRangePageNumber = page;
     this.loadAttendanceByDateRange();
-  }
-  // ============================================================
-  // prepareDateRangeRows (private) --- currently a no-op passthrough (spreads row only)
-  // ============================================================
-  private prepareDateRangeRows(rows: any[]): any[] {
-    return rows.map((row: any) => ({
-      ...row,
-    }));
   }
 
   // ============================================================
@@ -1823,13 +1745,13 @@ export class AttendanceComponent implements OnInit {
     }
 
     if (value instanceof Date) {
-      return this.formatDate(value);
+      return this.formatDateToApi(value);
     }
 
     if (typeof value === 'number') {
       const excelEpoch = new Date(Date.UTC(1899, 11, 30));
       const date = new Date(excelEpoch.getTime() + value * 24 * 60 * 60 * 1000);
-      return this.formatDate(date);
+      return this.formatDateToApi(date);
     }
 
     const text = String(value).trim();
@@ -1879,16 +1801,6 @@ export class AttendanceComponent implements OnInit {
   }
 
   // ============================================================
-  // formatDate (private) [FOURTH near-duplicate date formatter - used by Excel import path]
-  // ============================================================
-  private formatDate(date: Date): string {
-    const year = date.getFullYear();
-    const month = this.pad(date.getMonth() + 1);
-    const day = this.pad(date.getDate());
-
-    return `${year}-${month}-${day}`;
-  }
-
   // ============================================================
   // normalizeExcelTime (private)
   // ============================================================
@@ -2043,42 +1955,5 @@ export class AttendanceComponent implements OnInit {
   // ============================================================
   private pad(value: number): string {
     return value.toString().padStart(2, '0');
-  }
-
-  // ============================================================
-  // formatMinutesToHoursLabel
-  // ============================================================
-  formatMinutesToHoursLabel(value: number | string | null | undefined): string {
-    if (value === null || value === undefined || value === '') {
-      return '-';
-    }
-
-    const minutes = Number(value);
-
-    if (Number.isNaN(minutes)) {
-      return '-';
-    }
-
-    const totalHours = minutes / 60;
-
-    if (!Number.isFinite(totalHours)) {
-      return '-';
-    }
-
-    const wholeHours = Math.floor(totalHours);
-    const remainingMinutes = Math.round((totalHours - wholeHours) * 60);
-
-    if (remainingMinutes === 60) {
-      return `${wholeHours + 1}:00`;
-    }
-
-    return `${wholeHours}:${remainingMinutes.toString().padStart(2, '0')}`;
-  }
-
-  // ============================================================
-  // getAttendanceStatusLabel --- delegates to shared util (already unified per your message)
-  // ============================================================
-  getAttendanceStatusLabel(status: any): string {
-    return getAttendanceStatusLabel(status);
   }
 }
