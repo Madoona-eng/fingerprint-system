@@ -337,10 +337,10 @@
         [isSaving]="isSaving"
         [successMessage]="successMessage"
         [errorMessage]="errorMessage"
-        [departmentOptions]="departmentOptions"
+        [departmentOptions]="editDepartmentOptions"
         [isDepartmentSelectionEnabled]="isDepartmentSelectionEnabled"
         [locationOptions]="locationOptions"
-        [selectedLocationId]="selectedLocationId"
+        [selectedLocationId]="editLocationId"
         [showLocationSelector]="false"
         (locationChanged)="onLocationChanged($event)"
         (submitForm)="saveEmployee()"
@@ -378,7 +378,7 @@
 
     <div class="missing-body">
       <p class="missing-hint">
-        الموظفون التالية أسماؤهم مسجلون بالنظام وغير مدرجين في الشيت المرفوع
+        الموظفون التالية أسماؤهم مسجلون بالنظام وغير موجودين في الشيت المرفوع
       </p>
       <label class="missing-select-all">
         <input type="checkbox" [checked]="allMissingSelected" (change)="toggleAllMissing()" />

@@ -146,8 +146,10 @@ export class EmployeesComponent implements OnInit {
 
   locationOptions: { id: number; name: string }[] = [];
   selectedLocationId: number | null = null;
+  editLocationId: number | null = null;
 
   departmentOptions: { id: number; name: string }[] = [];
+  editDepartmentOptions: { id: number; name: string }[] = [];
 
   formatWorkedHours(value: unknown): string {
     if (value === null || value === undefined || value === '') {
@@ -508,18 +510,29 @@ export class EmployeesComponent implements OnInit {
     });
   }
 
-  private loadDepartmentOptions(locationId: number | null = null): void {
+  private loadDepartmentOptions(
+    locationId: number | null = null,
+    target: 'list' | 'edit' = 'list',
+  ): void {
     const resolvedLocationId =
       locationId && locationId > 0
         ? locationId
         : (this.authService.getUserLocationId() ?? this.getSuperAdminLocationId());
+
+    const assignDepartments = (departments: { id: number; name: string }[]): void => {
+      if (target === 'edit') {
+        this.editDepartmentOptions = departments;
+      } else {
+        this.departmentOptions = departments;
+      }
+    };
 
     this.employeesService.getDepartments(resolvedLocationId).subscribe({
       next: (response: any) => {
         const departments = this.mapDepartmentOptions(response);
 
         if (departments.length > 0) {
-          this.departmentOptions = departments;
+          assignDepartments(departments);
           return;
         }
 
@@ -528,7 +541,7 @@ export class EmployeesComponent implements OnInit {
             next: (fallbackResponse: any) => {
               const fallbackDepartments = this.mapDepartmentOptions(fallbackResponse);
               if (fallbackDepartments.length > 0) {
-                this.departmentOptions = fallbackDepartments;
+                assignDepartments(fallbackDepartments);
               }
             },
             error: () => {
@@ -1426,20 +1439,20 @@ export class EmployeesComponent implements OnInit {
           note: fullEmployee.note ?? (fullEmployee as any).notes ?? '',
         });
 
-        this.selectedLocationId = activeLocationId;
+        this.editLocationId = activeLocationId;
         this.isDepartmentSelectionEnabled = activeLocationId !== null;
 
         if (activeLocationId !== null) {
-          this.loadDepartmentOptions(activeLocationId);
+          this.loadDepartmentOptions(activeLocationId, 'edit');
         } else {
-          this.departmentOptions = [];
+          this.editDepartmentOptions = [];
         }
 
         this.employeeForm.controls['employeeCode'].disable();
 
         console.log('Editing Employee (full):', fullEmployee);
         console.log('Resolved Department ID:', departmentId);
-        console.log('Selected Location ID:', this.selectedLocationId);
+        console.log('Edit Location ID:', this.editLocationId);
 
         this.router.navigate([], {
           relativeTo: this.route,

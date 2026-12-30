@@ -126,22 +126,16 @@
           <td>{{ emp.scheduleOut }}</td>
           <td>
             <div class="row-actions">
-              <span
+              <button
                 *ngIf="isSuperAdmin"
-                class="edit-wrap"
-                [class.tooltip-disabled]="shouldDisableEditAction"
+                mat-icon-button
+                type="button"
+                class="act edit"
+                title="تعديل"
+                (click)="editEmployee.emit(emp)"
               >
-                <button
-                  mat-icon-button
-                  type="button"
-                  class="act edit"
-                  [disabled]="shouldDisableEditAction"
-                  [attr.title]="shouldDisableEditAction ? null : 'تعديل'"
-                  (click)="onEditEmployee(emp)"
-                >
-                  <mat-icon>edit</mat-icon>
-                </button>
-              </span>
+                <mat-icon>edit</mat-icon>
+              </button>
 
               <button
                 mat-icon-button
