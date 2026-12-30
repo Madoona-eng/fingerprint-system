@@ -10,7 +10,6 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { WorkBook, WorkSheet, read, utils } from 'xlsx';
-import { displayDateToApi } from '../../../shared/utils/date-format.util';
 import { exportToExcel } from '../../../shared/utils/excel.util';
 import { formatGraceDeadline } from '../../../shared/utils/time-format.util';
 
@@ -37,7 +36,7 @@ interface UnknownDepartment {
   name: string;
   id: number | null;
 }
-type EmployeePage = 'upload' | 'list' | 'form' | 'edit' | 'details' | 'analytics';
+type EmployeePage = 'upload' | 'list' | 'form' | 'edit' | 'details';
 
 @Component({
   selector: 'app-employees',
@@ -121,12 +120,6 @@ export class EmployeesComponent implements OnInit {
     skippedCount: number;
     failedCount: number;
   } | null = null;
-  analyticsDate = '';
-  analyticsDateDisplay = '';
-
-  isLoadingEmployeesAnalytics = false;
-  employeesAnalyticsErrorMessage = '';
-  employeesAnalyticsSuccessMessage = '';
 
   systemSettingsLoaded = false;
   systemSettingsUpdating = false;
@@ -139,20 +132,6 @@ export class EmployeesComponent implements OnInit {
   isDeletingMissing = false;
   missingDeleteMessage = '';
 
-  employeesAnalyticsRaw: any = null;
-  employeesAnalyticsRows: any[] = [];
-
-  analyticsStats = {
-    total: 0,
-    present: 0,
-    absent: 0,
-    late: 0,
-    earlyDeparture: 0,
-    needsReview: 0,
-    reviewed: 0,
-  };
-
-  analyticsDepartmentRows: any[] = [];
   excelRowErrors: string[] = [];
 
   bulkImportResults: any[] = [];
@@ -165,23 +144,10 @@ export class EmployeesComponent implements OnInit {
 
   unknownDepartments: UnknownDepartment[] = [];
 
-  departmentMap: Record<string, number> = {
-    'ادارة الازمات': 1,
-    'الاتصال السياسي': 2,
-    'الموارد البشرية': 1,
-    'تكنولوجيا المعلومات': 2,
-  };
   locationOptions: { id: number; name: string }[] = [];
   selectedLocationId: number | null = null;
 
   departmentOptions: { id: number; name: string }[] = [];
-  getDepartmentNameById(id: number | null | undefined): string {
-    if (!id) {
-      return '';
-    }
-
-    return this.departmentOptions.find((dep) => dep.id === Number(id))?.name || '';
-  }
 
   formatWorkedHours(value: unknown): string {
     if (value === null || value === undefined || value === '') {
@@ -210,28 +176,6 @@ export class EmployeesComponent implements OnInit {
 
   getStatusLabel(status: unknown): string {
     return getAttendanceStatusLabel(status);
-  }
-
-  getNoteLabel(notes: string | null | undefined): string {
-    const value = String(notes || '').trim();
-    if (!value) {
-      return '-';
-    }
-
-    const lowerValue = value.toLowerCase();
-
-    if (
-      lowerValue.includes('checkin without checkout') ||
-      lowerValue.includes('checkout without checkin')
-    ) {
-      return 'دخول بدون خروج - يحتاج مراجعة';
-    }
-
-    if (lowerValue.includes('needs review')) {
-      return 'يحتاج مراجعة';
-    }
-
-    return value;
   }
 
   databaseDepartmentNames: string[] = [
@@ -460,11 +404,6 @@ export class EmployeesComponent implements OnInit {
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
-
-    if (page === 'analytics' && !this.analyticsDateDisplay) {
-      this.setTodayAnalyticsDate();
-      this.loadEmployeesAnalytics();
-    }
   }
   initForm(): void {
     this.employeeForm = this.fb.group({
@@ -738,276 +677,6 @@ export class EmployeesComponent implements OnInit {
         },
       });
   }
-  setTodayAnalyticsDate(): void {
-    const today = new Date();
-
-    this.analyticsDate = this.analyticsDateToApi(today);
-    this.analyticsDateDisplay = this.analyticsDateToDisplay(today);
-  }
-
-  formatAnalyticsDateWhileTyping(): void {
-    let value = String(this.analyticsDateDisplay || '')
-      .replace(/\D/g, '')
-      .slice(0, 8);
-
-    if (value.length > 4) {
-      value = `${value.slice(0, 2)}/${value.slice(2, 4)}/${value.slice(4)}`;
-    } else if (value.length > 2) {
-      value = `${value.slice(0, 2)}/${value.slice(2)}`;
-    }
-
-    this.analyticsDateDisplay = value;
-  }
-
-  loadEmployeesAnalytics(): void {
-    const apiDate = displayDateToApi(this.analyticsDateDisplay);
-
-    if (!apiDate) {
-      this.employeesAnalyticsErrorMessage = 'من فضلك اكتب التاريخ بطريقة صحيحة مثل: 31/03/2026';
-      return;
-    }
-
-    this.analyticsDate = apiDate;
-    this.analyticsDateDisplay = this.analyticsApiDateToDisplay(apiDate);
-
-    this.isLoadingEmployeesAnalytics = true;
-    this.employeesAnalyticsErrorMessage = '';
-    this.employeesAnalyticsSuccessMessage = '';
-
-    this.employeesService.getEmployeesSummary(this.analyticsDate).subscribe({
-      next: (response: any) => {
-        console.log('Employees Summary Response:', response);
-
-        const data = response?.data || response;
-
-        this.employeesAnalyticsRaw = data;
-        this.employeesAnalyticsRows = this.extractAnalyticsRows(data);
-        this.analyticsStats = this.buildAnalyticsStats(data, this.employeesAnalyticsRows);
-        this.analyticsDepartmentRows = this.buildDepartmentAnalyticsRows(
-          this.employeesAnalyticsRows,
-        );
-
-        this.employeesAnalyticsSuccessMessage = 'تم تحميل تحليل البيانات بنجاح';
-        this.isLoadingEmployeesAnalytics = false;
-      },
-      error: (err) => {
-        console.log('Employees analytics error:', err);
-
-        this.employeesAnalyticsRaw = null;
-        this.employeesAnalyticsRows = [];
-        this.analyticsDepartmentRows = [];
-
-        this.analyticsStats = {
-          total: 0,
-          present: 0,
-          absent: 0,
-          late: 0,
-          earlyDeparture: 0,
-          needsReview: 0,
-          reviewed: 0,
-        };
-
-        this.employeesAnalyticsErrorMessage =
-          err?.error?.message || err?.message || 'حدث خطأ أثناء تحميل تحليل البيانات';
-
-        this.isLoadingEmployeesAnalytics = false;
-      },
-    });
-  }
-
-  clearEmployeesAnalytics(): void {
-    this.analyticsDate = '';
-    this.analyticsDateDisplay = '';
-    this.employeesAnalyticsRaw = null;
-    this.employeesAnalyticsRows = [];
-    this.analyticsDepartmentRows = [];
-    this.employeesAnalyticsErrorMessage = '';
-    this.employeesAnalyticsSuccessMessage = '';
-
-    this.analyticsStats = {
-      total: 0,
-      present: 0,
-      absent: 0,
-      late: 0,
-      earlyDeparture: 0,
-      needsReview: 0,
-      reviewed: 0,
-    };
-  }
-
-  get attendancePercent(): number {
-    if (!this.analyticsStats.total) return 0;
-    return Math.round((this.analyticsStats.present / this.analyticsStats.total) * 100);
-  }
-
-  get latePercent(): number {
-    if (!this.analyticsStats.total) return 0;
-    return Math.round((this.analyticsStats.late / this.analyticsStats.total) * 100);
-  }
-
-  get absencePercent(): number {
-    if (!this.analyticsStats.total) return 0;
-    return Math.round((this.analyticsStats.absent / this.analyticsStats.total) * 100);
-  }
-
-  private extractAnalyticsRows(data: any): any[] {
-    if (Array.isArray(data?.items)) return data.items;
-    if (Array.isArray(data?.employees)) return data.employees;
-    if (Array.isArray(data?.details)) return data.details;
-    if (Array.isArray(data?.rows)) return data.rows;
-    if (Array.isArray(data)) return data;
-
-    return [];
-  }
-
-  private buildAnalyticsStats(data: any, rows: any[]): any {
-    const apiStats = {
-      total: this.pickNumber(data, ['total', 'totalEmployees', 'employeeCount', 'count']),
-      present: this.pickNumber(data, ['present', 'presentCount', 'totalPresent']),
-      absent: this.pickNumber(data, ['absent', 'absentCount', 'totalAbsent']),
-      late: this.pickNumber(data, ['late', 'lateCount', 'totalLate']),
-      earlyDeparture: this.pickNumber(data, [
-        'earlyDeparture',
-        'earlyDepartureCount',
-        'totalEarlyDeparture',
-      ]),
-      needsReview: this.pickNumber(data, ['needsReview', 'needsReviewCount']),
-      reviewed: this.pickNumber(data, ['reviewed', 'reviewedCount']),
-    };
-
-    const hasApiStats = Object.values(apiStats).some((value) => value > 0);
-
-    if (hasApiStats) {
-      return apiStats;
-    }
-
-    const stats = {
-      total: rows.length,
-      present: 0,
-      absent: 0,
-      late: 0,
-      earlyDeparture: 0,
-      needsReview: 0,
-      reviewed: 0,
-    };
-
-    rows.forEach((row: any) => {
-      const status = String(row.status || row.attendanceStatus || row.todayStatus || '').trim();
-
-      const notes = String(row.notes || '').toLowerCase();
-
-      if (status === 'Present') {
-        stats.present++;
-      } else if (status === 'Absent') {
-        stats.absent++;
-      } else if (status === 'Late') {
-        stats.late++;
-      } else if (status === 'EarlyDeparture') {
-        stats.earlyDeparture++;
-      }
-
-      if (
-        notes.includes('needs review') ||
-        notes.includes('يحتاج مراجعة') ||
-        status === 'Incomplete' ||
-        status === 'MissingIn' ||
-        status === 'MissingOut'
-      ) {
-        stats.needsReview++;
-      }
-
-      if (
-        row.isReviewed === true ||
-        row.reviewed === true ||
-        notes.includes('reviewed') ||
-        notes.includes('تمت المراجعة')
-      ) {
-        stats.reviewed++;
-      }
-    });
-
-    return stats;
-  }
-
-  private buildDepartmentAnalyticsRows(rows: any[]): any[] {
-    const map = new Map<string, any>();
-
-    rows.forEach((row: any) => {
-      const departmentName =
-        row.departmentName || row.employee?.departmentName || row.department?.name || 'غير محدد';
-
-      const status = String(row.status || row.attendanceStatus || row.todayStatus || '').trim();
-
-      if (!map.has(departmentName)) {
-        map.set(departmentName, {
-          departmentName,
-          total: 0,
-          present: 0,
-          absent: 0,
-          late: 0,
-          earlyDeparture: 0,
-        });
-      }
-
-      const item = map.get(departmentName);
-
-      item.total++;
-
-      if (status === 'Present') {
-        item.present++;
-      } else if (status === 'Absent') {
-        item.absent++;
-      } else if (status === 'Late') {
-        item.late++;
-      } else if (status === 'EarlyDeparture') {
-        item.earlyDeparture++;
-      }
-    });
-
-    return Array.from(map.values());
-  }
-
-  private pickNumber(data: any, keys: string[]): number {
-    for (const key of keys) {
-      const value = Number(data?.[key]);
-
-      if (Number.isFinite(value)) {
-        return value;
-      }
-    }
-
-    return 0;
-  }
-
-  private analyticsDateToApi(date: Date): string {
-    const year = date.getFullYear();
-    const month = this.analyticsPad(date.getMonth() + 1);
-    const day = this.analyticsPad(date.getDate());
-
-    return `${year}-${month}-${day}`;
-  }
-
-  private analyticsDateToDisplay(date: Date): string {
-    const day = this.analyticsPad(date.getDate());
-    const month = this.analyticsPad(date.getMonth() + 1);
-    const year = date.getFullYear();
-
-    return `${day}/${month}/${year}`;
-  }
-
-  private analyticsApiDateToDisplay(apiDate: string): string {
-    if (!apiDate || !/^\d{4}-\d{2}-\d{2}$/.test(apiDate)) {
-      return '';
-    }
-
-    const [year, month, day] = apiDate.split('-');
-
-    return `${day}/${month}/${year}`;
-  }
-
-  private analyticsPad(value: number): string {
-    return value.toString().padStart(2, '0');
-  }
 
   openEmployeeDetailsDatePicker(input: HTMLInputElement): void {
     if ((input as any).showPicker) {
@@ -1151,10 +820,6 @@ export class EmployeesComponent implements OnInit {
     this.loadEmployeeDetails();
   }
 
-  onEmployeeDetailsStatusChange(): void {
-    this.applyEmployeeDetailsStatusFilter();
-  }
-
   clearEmployeeDetailsDateFilter(): void {
     this.employeeDetailsFrom = '';
     this.employeeDetailsTo = '';
@@ -1183,28 +848,6 @@ export class EmployeesComponent implements OnInit {
       .trim()
       .toLowerCase()
       .replace(/[_\s-]+/g, '');
-  }
-
-  formatEmployeeDetailsDateWhileTyping(field: 'from' | 'to'): void {
-    const currentValue =
-      field === 'from' ? this.employeeDetailsFromDisplay : this.employeeDetailsToDisplay;
-
-    const normalized = String(currentValue || '')
-      .replace(/\D/g, '')
-      .slice(0, 8);
-
-    const formatted =
-      normalized.length > 4
-        ? `${normalized.slice(0, 2)}/${normalized.slice(2, 4)}/${normalized.slice(4)}`
-        : normalized.length > 2
-          ? `${normalized.slice(0, 2)}/${normalized.slice(2)}`
-          : normalized;
-
-    if (field === 'from') {
-      this.employeeDetailsFromDisplay = formatted;
-    } else {
-      this.employeeDetailsToDisplay = formatted;
-    }
   }
 
   private formatEmployeeDetailsDateToApi(value: string): string {
@@ -1439,10 +1082,6 @@ export class EmployeesComponent implements OnInit {
     );
   }
 
-  showDeleteConfirmation(emp: Employee): void {
-    this.openDeleteModal(emp);
-  }
-
   openNoteModal(emp: Employee): void {
     if (!emp || !emp.id) {
       this.errorMessage = 'لا يمكن إضافة ملاحظة لهذا الموظف لأن معرفه غير متوفر';
@@ -1575,10 +1214,6 @@ export class EmployeesComponent implements OnInit {
     }
 
     this.deleteEmployee(id);
-  }
-
-  cancelPendingDelete(): void {
-    this.pendingDeleteId = null;
   }
 
   deleteEmployee(id: number): void {
@@ -2069,20 +1704,6 @@ export class EmployeesComponent implements OnInit {
       graceTime: this.calculateGraceTime(scheduleInRaw, graceRaw),
       isChristian,
     };
-  }
-
-  private getDepartmentIdFromMapOnly(departmentName: string): number {
-    const normalizedName = this.normalizeArabicText(departmentName);
-
-    const matchedKey = Object.keys(this.departmentMap).find(
-      (key) => this.normalizeArabicText(key) === normalizedName,
-    );
-
-    if (matchedKey) {
-      return this.departmentMap[matchedKey];
-    }
-
-    return 0;
   }
 
   applyManualDepartmentIds(): void {

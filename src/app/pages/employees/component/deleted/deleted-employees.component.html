@@ -25,7 +25,7 @@
       (ngModelChange)="onLocationChange($event)"
       [ngModelOptions]="{ standalone: true }"
     >
-      <option [ngValue]="null">كل الأماكن</option>
+      <option [ngValue]="null">اختر الموقع</option>
       <option *ngFor="let loc of locationOptions" [ngValue]="loc.id">{{ loc.name }}</option>
     </select>
 
@@ -34,7 +34,8 @@
       [(ngModel)]="departmentId"
       [ngModelOptions]="{ standalone: true }"
       [options]="departmentOptions"
-      emptyOptionLabel="كل الإدارات"
+      [disabled]="selectedLocationId === null"
+      [emptyOptionLabel]="selectedLocationId === null ? 'اختر الموقع أولاً' : 'كل الأقسام'"
       searchPlaceholder="ابحث باسم الإدارة..."
     ></app-searchable-select>
 

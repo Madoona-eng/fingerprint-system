@@ -44,7 +44,6 @@ export class DeletedEmployeesComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadLocations();
-    this.loadDepartments(null);
     this.loadDeletedEmployees();
   }
 
@@ -75,6 +74,10 @@ export class DeletedEmployeesComponent implements OnInit {
   onLocationChange(value: number | null): void {
     this.selectedLocationId = value;
     this.departmentId = null;
+    if (value === null || value === undefined) {
+      this.departmentOptions = [];
+      return;
+    }
     this.loadDepartments(value);
   }
 
@@ -123,8 +126,8 @@ export class DeletedEmployeesComponent implements OnInit {
     this.searchTerm = '';
     this.selectedLocationId = null;
     this.departmentId = null;
+    this.departmentOptions = [];
     this.pageNumber = 1;
-    this.loadDepartments(null);
     this.loadDeletedEmployees();
   }
 
