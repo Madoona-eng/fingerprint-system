@@ -520,6 +520,49 @@ export class AttendanceComponent implements OnInit {
           return;
         }
 
+        const exportColumnOptions = {
+          columnWidths: {
+            'كود الموظف': 12,
+            'يحتاج مراجعة': 15,
+            'التأخير (د)': 8,
+            الملاحظات: 45,
+          },
+          maxWidth: 20,
+        };
+
+        const uniqueEmployeeKeys = new Set(
+          allRows.map((row: any) =>
+            String(row.employeeCode || row.employeeId || row.employeeName || '').trim(),
+          ),
+        );
+
+        const sortedDates = Array.from(
+          new Set(allRows.map((row: any) => String(row.date || '').substring(0, 10))),
+        ).sort();
+        const firstLabel = this.dayToSheetName(sortedDates[0]);
+        const lastLabel = this.dayToSheetName(sortedDates[sortedDates.length - 1]);
+        const rangeLabel = sortedDates.length === 1 ? firstLabel : `${firstLabel} الى ${lastLabel}`;
+
+        if (uniqueEmployeeKeys.size === 1) {
+          const sortedRows = [...allRows].sort((a, b) =>
+            String(a.date || '').localeCompare(String(b.date || '')),
+          );
+          const employeeName = String(sortedRows[0]?.employeeName || 'تفاصيل الموظف').trim();
+
+          exportToExcelMultiSheet(
+            [
+              {
+                sheetName: employeeName,
+                data: sortedRows.map((row) => this.getAttendanceExportRow(row)),
+              },
+            ],
+            `${employeeName} - ${rangeLabel}`,
+            ['الملاحظات'],
+            exportColumnOptions,
+          );
+          return;
+        }
+
         // تجميع الصفوف حسب اليوم
         const byDay = new Map<string, any[]>();
         allRows.forEach((row: any) => {
@@ -528,26 +571,12 @@ export class AttendanceComponent implements OnInit {
           byDay.get(key)!.push(row);
         });
 
-        const days = Array.from(byDay.keys()).sort();
-
-        const sheets = days.map((day) => ({
+        const sheets = sortedDates.map((day) => ({
           sheetName: this.dayToSheetName(day),
           data: byDay.get(day)!.map((row) => this.getAttendanceExportRow(row)),
         }));
 
-        const firstLabel = this.dayToSheetName(days[0]);
-        const lastLabel = this.dayToSheetName(days[days.length - 1]);
-        const rangeLabel = days.length === 1 ? firstLabel : `${firstLabel} الى ${lastLabel}`;
-
-        exportToExcelMultiSheet(sheets, `الديوان${rangeLabel}`, ['الملاحظات'], {
-          columnWidths: {
-            'كود الموظف': 12,
-            'يحتاج مراجعة': 15,
-            'التأخير (د)': 8,
-            الملاحظات: 45,
-          },
-          maxWidth: 20,
-        });
+        exportToExcelMultiSheet(sheets, `الديوان${rangeLabel}`, ['الملاحظات'], exportColumnOptions);
       } catch (err) {
         console.error('Failed exporting attendance report', err);
         this.dateRangeErrorMessage = 'فشل تصدير ملف Excel';
