@@ -22,7 +22,6 @@ import { AuthService } from '../../auth/Services/auth.service';
 export class DashboardComponent implements OnInit {
   userName = 'مستخدم النظام';
   isSidebarCollapsed = false;
-  showFingerprintSheet = false;
 
   constructor(
     private router: Router,
@@ -31,16 +30,10 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.userName = this.authService.getUserName() || 'مستخدم النظام';
-    this.refreshRoleState();
   }
 
   get userRole(): string {
     return (this.authService.getUserRole() || '').trim();
-  }
-
-  private refreshRoleState(): void {
-    const role = this.userRole;
-    this.showFingerprintSheet = role.toLowerCase() === 'superadmin';
   }
 
   toggleSidebar(): void {

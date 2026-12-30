@@ -18,6 +18,8 @@
     </div>
 
     <nav class="sidebar-menu">
+      <div class="sidebar-section-title">البيانات الأساسية</div>
+
       <a
         routerLink="/dashboard/employees"
         routerLinkActive="active"
@@ -27,6 +29,54 @@
         <span>👥</span>
         <b>الموظفين</b>
       </a>
+
+      @if (userRole.toLowerCase() !== 'departmentmanager') {
+        <a
+          routerLink="/dashboard/departments"
+          routerLinkActive="active"
+          [matTooltip]="isSidebarCollapsed ? 'الإدارات' : ''"
+          matTooltipPosition="left"
+        >
+          <span>🏢</span>
+          <b>الإدارات</b>
+        </a>
+      }
+
+      @if (userRole.toLowerCase() === 'superadmin') {
+        <a
+          routerLink="/dashboard/deleted-employees"
+          routerLinkActive="active"
+          [matTooltip]="isSidebarCollapsed ? 'الموظفون المحذوفون' : ''"
+          matTooltipPosition="left"
+        >
+          <span>🗑️</span>
+          <b>الموظفون المحذوفون</b>
+        </a>
+
+        <div class="sidebar-section-title">الحسابات والصلاحيات</div>
+
+        <a
+          routerLink="/dashboard/users"
+          routerLinkActive="active"
+          [matTooltip]="isSidebarCollapsed ? 'إدارة الحسابات' : ''"
+          matTooltipPosition="left"
+        >
+          <span>🛡️</span>
+          <b>إدارة الحسابات</b>
+        </a>
+
+        <a
+          routerLink="/dashboard/create-account"
+          routerLinkActive="active"
+          [matTooltip]="isSidebarCollapsed ? 'إنشاء حساب جديد' : ''"
+          matTooltipPosition="left"
+        >
+          <span>👤</span>
+          <b>إنشاء حساب جديد</b>
+        </a>
+      }
+
+      <div class="sidebar-section-title">الحضور والتقارير</div>
 
       <a
         routerLink="/dashboard/attendance"
@@ -48,30 +98,6 @@
         <b>ملخص التأخير</b>
       </a>
 
-      @if (userRole.toLowerCase() === 'superadmin') {
-        <a
-          routerLink="/dashboard/fingerprint-sheet"
-          routerLinkActive="active"
-          [matTooltip]="isSidebarCollapsed ? 'شيت البصمة' : ''"
-          matTooltipPosition="left"
-        >
-          <span>🖨️</span>
-          <b>شيت البصمة</b>
-        </a>
-      }
-
-      @if (userRole.toLowerCase() !== 'departmentmanager') {
-        <a
-          routerLink="/dashboard/departments"
-          routerLinkActive="active"
-          [matTooltip]="isSidebarCollapsed ? 'الإدارات' : ''"
-          matTooltipPosition="left"
-        >
-          <span>🏢</span>
-          <b>الإدارات</b>
-        </a>
-      }
-
       <a
         routerLink="/dashboard/reports"
         routerLinkActive="active"
@@ -84,33 +110,13 @@
 
       @if (userRole.toLowerCase() === 'superadmin') {
         <a
-          routerLink="/dashboard/deleted-employees"
+          routerLink="/dashboard/fingerprint-sheet"
           routerLinkActive="active"
-          [matTooltip]="isSidebarCollapsed ? 'الموظفون المحذوفون' : ''"
+          [matTooltip]="isSidebarCollapsed ? 'شيت البصمة' : ''"
           matTooltipPosition="left"
         >
-          <span>🗑️</span>
-          <b>الموظفون المحذوفون</b>
-        </a>
-
-        <a
-          routerLink="/dashboard/create-account"
-          routerLinkActive="active"
-          [matTooltip]="isSidebarCollapsed ? 'إنشاء حساب جديد' : ''"
-          matTooltipPosition="left"
-        >
-          <span>👤</span>
-          <b>إنشاء حساب جديد</b>
-        </a>
-
-        <a
-          routerLink="/dashboard/users"
-          routerLinkActive="active"
-          [matTooltip]="isSidebarCollapsed ? 'إدارة الحسابات' : ''"
-          matTooltipPosition="left"
-        >
-          <span>🛡️</span>
-          <b>إدارة الحسابات</b>
+          <span>🖨️</span>
+          <b>شيت البصمة</b>
         </a>
       }
     </nav>
